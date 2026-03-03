@@ -1,0 +1,152 @@
+{
+  "projectType": "framework",
+  "projectName": "Sanity Studio",
+  "projectDescription": "An open-source, real-time content management framework powered by structured content and GROQ queries.",
+  "theme": "palm",
+  "primaryColor": "#F03E2F",
+  "lightColor": "#F9685D",
+  "darkColor": "#C72E21",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/architecture",
+              "concepts/configuration",
+              "concepts/schemas",
+              "concepts/content-lake",
+              "concepts/plugins",
+              "concepts/tools"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/creating-schemas",
+              "guides/customizing-studio",
+              "guides/building-plugins",
+              "guides/querying-with-groq",
+              "guides/real-time-collaboration",
+              "guides/document-actions",
+              "guides/theming"
+            ]
+          },
+          {
+            "group": "CLI",
+            "pages": [
+              "cli/overview",
+              "cli/init",
+              "cli/dev",
+              "cli/build",
+              "cli/deploy",
+              "cli/manage"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Configuration API",
+            "pages": [
+              "api/define-config",
+              "api/define-plugin",
+              "api/define-type"
+            ]
+          },
+          {
+            "group": "Form API",
+            "pages": [
+              "api/form/components",
+              "api/form/hooks",
+              "api/form/validation"
+            ]
+          },
+          {
+            "group": "Document Store",
+            "pages": [
+              "api/store/hooks",
+              "api/store/operations"
+            ]
+          },
+          {
+            "group": "Studio Components",
+            "pages": [
+              "api/studio/components",
+              "api/studio/hooks",
+              "api/studio/theming"
+            ]
+          },
+          {
+            "group": "Tools API",
+            "pages": [
+              "api/tools/structure",
+              "api/tools/presentation",
+              "api/tools/custom"
+            ]
+          },
+          {
+            "group": "Utilities",
+            "pages": [
+              "api/utilities/preview",
+              "api/utilities/validation",
+              "api/utilities/i18n"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Real-time collaborative editing",
+    "Schema-driven content modeling",
+    "Extensible plugin architecture",
+    "GROQ query language",
+    "Customizable UI components",
+    "Structure tool for content organization",
+    "Presentation tool for visual editing",
+    "Built-in CLI for project management",
+    "TypeScript code generation",
+    "Portable Text rich text editor"
+  ],
+  "publicApiSurface": [
+    "defineConfig",
+    "definePlugin",
+    "defineType",
+    "defineField",
+    "defineArrayMember",
+    "createSchema",
+    "structureTool",
+    "visionTool",
+    "presentationTool",
+    "useClient",
+    "useDataset",
+    "useProjectId",
+    "useDocumentOperation",
+    "useFormValue",
+    "useValidationStatus",
+    "Rule",
+    "IntentLink",
+    "PreviewProps",
+    "DocumentActionComponent",
+    "DocumentBadgeComponent",
+    "FormInput",
+    "ArrayInput",
+    "ObjectInput",
+    "StringInput",
+    "NumberInput",
+    "BooleanInput"
+  ]
+}
