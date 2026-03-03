@@ -1,0 +1,185 @@
+---
+title: Document Store Hooks
+description: React hooks for accessing Sanity client, dataset, project ID, and document operations
+---
+
+The document store hooks provide access to the configured Sanity client and project information from anywhere in your Studio.
+
+## useClient
+
+Returns a configured Sanity client instance based on the current workspace.
+
+```ts
+import {useClient} from 'sanity'
+
+function MyComponent() {
+  const client = useClient({apiVersion: '2024-01-01'})
+  // Use client for queries and mutations
+}
+```
+
+<ParamField path="clientOptions" type="SourceClientOptions" optional>
+  Client configuration options
+  
+  <ParamField path="apiVersion" type="string" required>
+    API version to use (e.g., `'2024-01-01'`). Required to prevent breaking changes.
+  </ParamField>
+</ParamField>
+
+<ResponseField name="client" type="SanityClient">
+  A configured Sanity client instance, automatically memoized based on API version
+</ResponseField>
+
+### Example
+
+```ts
+function DocumentCounter() {
+  const client = useClient({apiVersion: '2024-01-01'})
+  const [count, setCount] = useState(0)
+
+  useEffect(() => {
+    client.fetch('count(*[_type == "article"])').then(setCount)
+  }, [])
+
+  return <div>Articles: {count}</div>
+}
+```
+
+## useDataset
+
+Returns the name of the current dataset.
+
+```ts
+import {useDataset} from 'sanity'
+
+function MyComponent() {
+  const dataset = useDataset()
+  console.log('Current dataset:', dataset)
+}
+```
+
+<ResponseField name="dataset" type="string">
+  The name of the current dataset (e.g., `'production'`, `'staging'`)
+</ResponseField>
+
+## useProjectId
+
+Returns the current project ID.
+
+```ts
+import {useProjectId} from 'sanity'
+
+function MyComponent() {
+  const projectId = useProjectId()
+  console.log('Project ID:', projectId)
+}
+```
+
+<ResponseField name="projectId" type="string">
+  The current Sanity project ID
+</ResponseField>
+
+## useDocumentOperation
+
+Access document operations for a specific document.
+
+```ts
+import {useDocumentOperation} from 'sanity'
+
+function MyComponent({documentId, documentType}: Props) {
+  const ops = useDocumentOperation(documentId, documentType)
+  
+  const handlePublish = () => {
+    if (!ops.publish.disabled) {
+      ops.publish.execute()
+    }
+  }
+}
+```
+
+<ParamField path="publishedDocId" type="string" required>
+  The published document ID (without `drafts.` prefix)
+</ParamField>
+
+<ParamField path="docTypeName" type="string" required>
+  The document schema type name
+</ParamField>
+
+<ParamField path="version" type="string" optional>
+  Optional version identifier for versioned documents
+</ParamField>
+
+<ResponseField name="operations" type="OperationsAPI">
+  An object containing document operations. See [Document Operations](/api/store/operations) for details.
+</ResponseField>
+
+## useSchema
+
+Access the current Studio schema.
+
+```ts
+import {useSchema} from 'sanity'
+
+function MyComponent() {
+  const schema = useSchema()
+  const articleType = schema.get('article')
+}
+```
+
+<ResponseField name="schema" type="Schema">
+  The compiled Studio schema containing all document types and field definitions
+</ResponseField>
+
+## useEditState
+
+Observe the edit state of a document.
+
+```ts
+import {useEditState} from 'sanity'
+
+function MyComponent({documentId, documentType}: Props) {
+  const editState = useEditState(documentId, documentType)
+  
+  if (!editState) return <div>Loading...</div>
+  
+  return (
+    <div>
+      <div>Draft: {editState.draft ? 'Yes' : 'No'}</div>
+      <div>Published: {editState.published ? 'Yes' : 'No'}</div>
+    </div>
+  )
+}
+```
+
+<ParamField path="publishedDocId" type="string" required>
+  The published document ID
+</ParamField>
+
+<ParamField path="docTypeName" type="string" required>
+  The document schema type name
+</ParamField>
+
+<ResponseField name="editState" type="EditState | null">
+  Object containing document state information
+  
+  <ResponseField name="draft" type="SanityDocument | null">
+    The draft version of the document, if it exists
+  </ResponseField>
+  
+  <ResponseField name="published" type="SanityDocument | null">
+    The published version of the document, if it exists
+  </ResponseField>
+  
+  <ResponseField name="id" type="string">
+    The document ID
+  </ResponseField>
+  
+  <ResponseField name="type" type="string">
+    The document type
+  </ResponseField>
+</ResponseField>
+
+## Related
+
+- [Document Operations](/api/store/operations)
+- [Configuration](/guides/configuring-sanity-studio)

@@ -1,80 +1,475 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Build your first Sanity Studio project in minutes - from installation to creating schemas and editing content
 ---
 
-## Get started in three steps
+# Quickstart
 
-Get your documentation site running locally and make your first customization.
+Get your first Sanity Studio up and running in minutes. This guide walks you through creating a new project, defining your content schema, and editing your first document.
 
-### Step 1: Set up your local environment
+## Create a new project
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+<Steps>
+  <Step title="Initialize your project">
+    Run the create command to scaffold a new Sanity Studio:
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    <CodeGroup>
+    ```bash npm
+    npm create sanity@latest
+    ```
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
+    ```bash yarn
+    yarn create sanity@latest
+    ```
     
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    ```bash pnpm
+    pnpm create sanity@latest
+    ```
+    </CodeGroup>
+    
+    Follow the interactive prompts to:
+    - Log in or create a Sanity account
+    - Name your project
+    - Choose a dataset name (e.g., `production`)
+    - Select a project template or start with a clean slate
+  </Step>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+  <Step title="Navigate to your project">
+    Once installation is complete, navigate to your project directory:
+    
+    ```bash
+    cd my-sanity-project
+    ```
+  </Step>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+  <Step title="Start the development server">
+    Run the development server to launch your Studio:
+    
+    <CodeGroup>
+    ```bash npm
+    npm run dev
+    ```
+    
+    ```bash yarn
+    yarn dev
+    ```
+    
+    ```bash pnpm
+    pnpm dev
+    ```
+    </CodeGroup>
+    
+    Your Studio will start at `http://localhost:3333` 🎉
+  </Step>
+</Steps>
 
-### Step 3: Go live
+<Info>
+The first time you access the Studio in your browser, you'll be prompted to log in with your Sanity account. This authentication is required to connect to your Content Lake.
+</Info>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+## Configure your Studio
+
+Your Studio's configuration lives in `sanity.config.ts`. Let's look at a basic configuration:
+
+```typescript sanity.config.ts
+import {defineConfig} from 'sanity'
+import {structureTool} from 'sanity/structure'
+import {visionTool} from '@sanity/vision'
+
+export default defineConfig({
+  name: 'default',
+  title: 'My Sanity Project',
+
+  projectId: 'your-project-id',
+  dataset: 'production',
+
+  plugins: [
+    structureTool(),
+    visionTool(),
+  ],
+
+  schema: {
+    types: [],
+  },
+})
+```
+
+### Key configuration options
+
+- **`name`** - Workspace identifier (useful when you have multiple workspaces)
+- **`title`** - Display name shown in the Studio UI
+- **`projectId`** - Your unique Sanity project ID (auto-generated during setup)
+- **`dataset`** - The dataset where your content is stored
+- **`plugins`** - Array of plugins to extend functionality
+- **`schema.types`** - Array of document and object type definitions
+
+## Define your first schema
+
+Schemas define the structure of your content. Let's create a simple blog post schema:
+
+<Steps>
+  <Step title="Create a schema file">
+    Create a new file in the `schemaTypes` directory:
+    
+    ```typescript schemaTypes/post.ts
+    import {defineField, defineType} from 'sanity'
+
+    export default defineType({
+      name: 'post',
+      title: 'Post',
+      type: 'document',
+      fields: [
+        defineField({
+          name: 'title',
+          title: 'Title',
+          type: 'string',
+          validation: (Rule) => Rule.required(),
+        }),
+        defineField({
+          name: 'slug',
+          title: 'Slug',
+          type: 'slug',
+          options: {
+            source: 'title',
+            maxLength: 96,
+          },
+          validation: (Rule) => Rule.required(),
+        }),
+        defineField({
+          name: 'author',
+          title: 'Author',
+          type: 'reference',
+          to: {type: 'author'},
+        }),
+        defineField({
+          name: 'mainImage',
+          title: 'Main image',
+          type: 'image',
+          options: {
+            hotspot: true,
+          },
+        }),
+        defineField({
+          name: 'publishedAt',
+          title: 'Published at',
+          type: 'datetime',
+        }),
+        defineField({
+          name: 'body',
+          title: 'Body',
+          type: 'blockContent',
+        }),
+      ],
+
+      preview: {
+        select: {
+          title: 'title',
+          author: 'author.name',
+          media: 'mainImage',
+        },
+        prepare(selection) {
+          const {author} = selection
+          return {...selection, subtitle: author && `by ${author}`}
+        },
+      },
+    })
+    ```
+  </Step>
+
+  <Step title="Create supporting schemas">
+    Create an author schema:
+    
+    ```typescript schemaTypes/author.ts
+    import {defineField, defineType} from 'sanity'
+
+    export default defineType({
+      name: 'author',
+      title: 'Author',
+      type: 'document',
+      fields: [
+        defineField({
+          name: 'name',
+          title: 'Name',
+          type: 'string',
+          validation: (Rule) => Rule.required(),
+        }),
+        defineField({
+          name: 'slug',
+          title: 'Slug',
+          type: 'slug',
+          options: {
+            source: 'name',
+            maxLength: 96,
+          },
+        }),
+        defineField({
+          name: 'image',
+          title: 'Image',
+          type: 'image',
+          options: {
+            hotspot: true,
+          },
+        }),
+        defineField({
+          name: 'bio',
+          title: 'Bio',
+          type: 'text',
+        }),
+      ],
+    })
+    ```
+    
+    And a block content schema for rich text:
+    
+    ```typescript schemaTypes/blockContent.ts
+    import {defineType, defineArrayMember} from 'sanity'
+
+    export default defineType({
+      title: 'Block Content',
+      name: 'blockContent',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          title: 'Block',
+          type: 'block',
+          styles: [
+            {title: 'Normal', value: 'normal'},
+            {title: 'H1', value: 'h1'},
+            {title: 'H2', value: 'h2'},
+            {title: 'H3', value: 'h3'},
+            {title: 'Quote', value: 'blockquote'},
+          ],
+          lists: [{title: 'Bullet', value: 'bullet'}],
+          marks: {
+            decorators: [
+              {title: 'Strong', value: 'strong'},
+              {title: 'Emphasis', value: 'em'},
+            ],
+            annotations: [
+              {
+                title: 'URL',
+                name: 'link',
+                type: 'object',
+                fields: [
+                  {
+                    title: 'URL',
+                    name: 'href',
+                    type: 'url',
+                  },
+                ],
+              },
+            ],
+          },
+        }),
+        defineArrayMember({
+          type: 'image',
+          options: {hotspot: true},
+        }),
+      ],
+    })
+    ```
+  </Step>
+
+  <Step title="Register your schemas">
+    Update `schemaTypes/index.ts` to export all schemas:
+    
+    ```typescript schemaTypes/index.ts
+    import post from './post'
+    import author from './author'
+    import blockContent from './blockContent'
+
+    export const schemaTypes = [post, author, blockContent]
+    ```
+  </Step>
+
+  <Step title="Import schemas into config">
+    Update your `sanity.config.ts` to use the schemas:
+    
+    ```typescript sanity.config.ts
+    import {defineConfig} from 'sanity'
+    import {structureTool} from 'sanity/structure'
+    import {visionTool} from '@sanity/vision'
+    import {schemaTypes} from './schemaTypes'
+
+    export default defineConfig({
+      name: 'default',
+      title: 'My Sanity Project',
+
+      projectId: 'your-project-id',
+      dataset: 'production',
+
+      plugins: [
+        structureTool(),
+        visionTool(),
+      ],
+
+      schema: {
+        types: schemaTypes,
+      },
+    })
+    ```
+  </Step>
+</Steps>
+
+<Note>
+The development server automatically reloads when you make changes to your configuration or schemas. You don't need to restart it manually.
+</Note>
+
+## Create your first document
+
+With your schemas defined, you can now create documents in the Studio:
+
+<Steps>
+  <Step title="Open the Studio">
+    Navigate to `http://localhost:3333` in your browser. You should see your new document types in the navigation.
+  </Step>
+
+  <Step title="Create an author">
+    1. Click on "Author" in the left sidebar
+    2. Click the "Create" button
+    3. Fill in the author's name, slug, and bio
+    4. Click "Publish" to save your author
+  </Step>
+
+  <Step title="Create a post">
+    1. Click on "Post" in the left sidebar
+    2. Click the "Create" button
+    3. Add a title - the slug will auto-generate
+    4. Select your author from the reference picker
+    5. Add an image, publish date, and body content
+    6. Click "Publish" to save your post
+  </Step>
+</Steps>
+
+<Tip>
+Try opening the same document in multiple browser windows to see real-time collaboration in action. Changes appear instantly across all connected clients!
+</Tip>
+
+## Query your content
+
+Now that you have content, let's query it using GROQ (Graph-Oriented Query Language):
+
+<Steps>
+  <Step title="Open Vision Tool">
+    Click on the "Vision" icon in the top navigation. This opens the GROQ query playground.
+  </Step>
+
+  <Step title="Write a query">
+    Try this query to fetch all published posts with their authors:
+    
+    ```groq
+    *[_type == "post"] {
+      title,
+      slug,
+      publishedAt,
+      "author": author->name,
+      mainImage
+    }
+    ```
+    
+    Click "Run" to see the results.
+  </Step>
+
+  <Step title="Filter and sort">
+    Refine your query to get only published posts, sorted by date:
+    
+    ```groq
+    *[_type == "post" && defined(publishedAt)] | order(publishedAt desc) {
+      title,
+      slug,
+      publishedAt,
+      "author": author->{name, image}
+    }
+    ```
+  </Step>
+</Steps>
+
+<Info>
+GROQ is Sanity's powerful query language. Learn more in the [GROQ guide](/guides/querying-with-groq) or use GraphQL if you prefer.
+</Info>
+
+## Understanding defineConfig
+
+The `defineConfig` function is the entry point for your Studio configuration. It accepts a configuration object (or an array of configurations for multiple workspaces) and returns a typed configuration that the Studio uses.
+
+### Single workspace
+
+```typescript sanity.config.ts
+import {defineConfig} from 'sanity'
+import {structureTool} from 'sanity/structure'
+
+export default defineConfig({
+  name: 'default',
+  title: 'My Studio',
+  projectId: 'abc123',
+  dataset: 'production',
+  plugins: [structureTool()],
+  schema: {types: schemaTypes},
+})
+```
+
+### Multiple workspaces
+
+You can configure multiple workspaces in a single Studio:
+
+```typescript sanity.config.ts
+import {defineConfig} from 'sanity'
+import {structureTool} from 'sanity/structure'
+
+export default defineConfig([
+  {
+    name: 'production',
+    title: 'Production',
+    projectId: 'abc123',
+    dataset: 'production',
+    plugins: [structureTool()],
+    schema: {types: schemaTypes},
+  },
+  {
+    name: 'staging',
+    title: 'Staging',
+    projectId: 'abc123',
+    dataset: 'staging',
+    plugins: [structureTool()],
+    schema: {types: schemaTypes},
+  },
+])
+```
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
+Congratulations! You've created your first Sanity Studio project. Here's what to explore next:
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Schema types" icon="shapes" href="/concepts/schemas">
+    Learn about all available field types and schema options
+  </Card>
+  
+  <Card title="Structure Tool" icon="sitemap" href="/api/tools/structure">
+    Customize how documents are organized and displayed
+  </Card>
+  
+  <Card title="GROQ queries" icon="database" href="/guides/querying-with-groq">
+    Master Sanity's query language for fetching content
+  </Card>
+  
+  <Card title="Plugins" icon="puzzle-piece" href="/concepts/plugins">
+    Extend your Studio with community plugins
+  </Card>
+  
+  <Card title="Deploy Studio" icon="rocket" href="/cli/deploy">
+    Deploy your Studio to production
+  </Card>
+  
+  <Card title="CLI commands" icon="code" href="/cli/overview">
+    Explore all available CLI commands
+  </Card>
 </CardGroup>
 
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+## Additional resources
+
+- [Sanity Studio documentation](https://www.sanity.io/docs/sanity-studio)
+- [Schema documentation](https://www.sanity.io/docs/schema-types)
+- [GROQ documentation](https://www.sanity.io/docs/groq)
+- [Community plugins](https://www.sanity.io/plugins)
+- [Join the Sanity Community](https://www.sanity.io/community/join)

@@ -1,0 +1,338 @@
+---
+title: Form Components
+description: Reference for Sanity Studio form input components used to render fields in documents
+---
+
+Form components are React components that render interactive inputs for different field types in Sanity Studio. Each component receives props based on the field's schema type and handles user interaction, validation display, and value changes.
+
+## Core Input Components
+
+### StringInput
+
+Renders a text input for string fields. Supports both basic text input and Portable Text mode.
+
+<ParamField path="value" type="string | undefined">
+  Current value of the string field
+</ParamField>
+
+<ParamField path="schemaType" type="StringSchemaType" required>
+  Schema type definition containing configuration like title, placeholder, and validation rules
+</ParamField>
+
+<ParamField path="onChange" type="(patch: FormPatch | FormPatch[] | PatchEvent) => void" required>
+  Callback function to update the field value
+</ParamField>
+
+<ParamField path="readOnly" type="boolean">
+  Whether the input should be read-only
+</ParamField>
+
+<ParamField path="validation" type="ValidationMarker[]">
+  Array of validation errors and warnings to display
+</ParamField>
+
+<ParamField path="elementProps" type="PrimitiveInputElementProps" required>
+  Props for the underlying HTML input element including id, ref, onChange, onFocus, onBlur
+</ParamField>
+
+<ParamField path="presence" type="FormNodePresence[]">
+  Array of user presence indicators (who else is viewing/editing this field)
+</ParamField>
+
+```tsx
+import {StringInput} from 'sanity'
+
+// Used automatically by Sanity for string fields
+// Custom usage in a custom input component:
+function MyCustomInput(props: StringInputProps) {
+  return <StringInput {...props} />
+}
+```
+
+### NumberInput
+
+Renders a number input with validation and accessibility features.
+
+<ParamField path="value" type="number | undefined">
+  Current numeric value
+</ParamField>
+
+<ParamField path="schemaType" type="NumberSchemaType" required>
+  Schema type definition with number-specific validation rules
+</ParamField>
+
+<ParamField path="onChange" type="(patch: FormPatch | FormPatch[] | PatchEvent) => void" required>
+  Callback to update the value
+</ParamField>
+
+<ParamField path="validationError" type="string | undefined">
+  Aggregated validation error message
+</ParamField>
+
+<ParamField path="elementProps" type="PrimitiveInputElementProps" required>
+  HTML input element props
+</ParamField>
+
+```tsx
+import {NumberInput} from 'sanity'
+
+// Automatically handles:
+// - Input mode (numeric/decimal) based on validation rules
+// - Preventing accidental wheel-based value changes
+// - Min/max constraints from schema
+```
+
+**Features:**
+- Automatically sets `inputMode="numeric"` for mobile keyboards when `min >= 0` and `integer` validation
+- Prevents accidental value changes on mouse wheel scroll
+- Respects min/max validation rules from schema
+
+### BooleanInput
+
+Renders a checkbox or switch for boolean fields.
+
+<ParamField path="value" type="boolean | undefined">
+  Current boolean value
+</ParamField>
+
+<ParamField path="schemaType" type="BooleanSchemaType" required>
+  Schema type with optional `options.layout` for 'checkbox' or 'switch' (default)
+</ParamField>
+
+<ParamField path="onChange" type="(patch: FormPatch | FormPatch[] | PatchEvent) => void" required>
+  Callback to update the value
+</ParamField>
+
+<ParamField path="readOnly" type="boolean">
+  Whether the input is read-only
+</ParamField>
+
+<ParamField path="elementProps" type="PrimitiveInputElementProps" required>
+  Element props including id and event handlers
+</ParamField>
+
+```tsx
+import {defineField} from 'sanity'
+
+// Schema configuration
+defineField({
+  name: 'published',
+  type: 'boolean',
+  options: {
+    layout: 'checkbox' // or 'switch' (default)
+  }
+})
+```
+
+**Layout Options:**
+- `switch` (default): Toggle switch UI
+- `checkbox`: Traditional checkbox UI
+
+### ObjectInput
+
+Renders fields for object types, with support for field groups and nested structures.
+
+<ParamField path="value" type="Record<string, any> | undefined">
+  Current object value
+</ParamField>
+
+<ParamField path="schemaType" type="ObjectSchemaType" required>
+  Schema type definition including fields array
+</ParamField>
+
+<ParamField path="members" type="ObjectFormNode['members']" required>
+  Array of field members to render
+</ParamField>
+
+<ParamField path="groups" type="FormFieldGroup[]" required>
+  Field groups for tabbed organization
+</ParamField>
+
+<ParamField path="onChange" type="(patch: FormPatch | FormPatch[] | PatchEvent) => void" required>
+  Callback for value changes
+</ParamField>
+
+<ParamField path="onFieldGroupSelect" type="(groupName: string) => void" required>
+  Callback when switching between field groups/tabs
+</ParamField>
+
+<ParamField path="renderInput" type="RenderInputCallback" required>
+  Function to render nested input components
+</ParamField>
+
+<ParamField path="renderField" type="RenderFieldCallback" required>
+  Function to render field wrappers with labels
+</ParamField>
+
+```tsx
+import {ObjectInput} from 'sanity'
+
+function MyObjectInput(props: ObjectInputProps) {
+  return <ObjectInput {...props} />
+}
+```
+
+**Features:**
+- Automatic field grouping with tabs
+- Support for `columns` option for grid layout
+- Collapsible field sets
+- Unknown field detection and warnings
+
+### ArrayInput
+
+Renders array inputs with support for objects, primitives, and different layouts.
+
+<ParamField path="value" type="Array<any> | undefined">
+  Current array value
+</ParamField>
+
+<ParamField path="schemaType" type="ArraySchemaType" required>
+  Array schema type definition
+</ParamField>
+
+<ParamField path="members" type="ArrayFormNode['members']" required>
+  Array of item members
+</ParamField>
+
+<ParamField path="onChange" type="(patch: FormPatch | FormPatch[] | PatchEvent) => void" required>
+  Callback for changes
+</ParamField>
+
+<ParamField path="onItemAppend" type="(item: T) => void" required>
+  Add item to end of array
+</ParamField>
+
+<ParamField path="onItemPrepend" type="(item: T) => void" required>
+  Add item to beginning of array
+</ParamField>
+
+<ParamField path="onItemRemove" type="(itemKey: string) => void" required>
+  Remove item by key
+</ParamField>
+
+<ParamField path="onItemMove" type="(event: ArrayInputMoveItemEvent) => void" required>
+  Reorder array items
+</ParamField>
+
+<ParamField path="renderInput" type="RenderInputCallback" required>
+  Function to render array item inputs
+</ParamField>
+
+<ParamField path="renderItem" type="RenderArrayOfObjectsItemCallback" required>
+  Function to render array item wrappers
+</ParamField>
+
+```tsx
+import {UniversalArrayInput} from 'sanity'
+
+// UniversalArrayInput automatically delegates to:
+// - ArrayOfObjectsInput (for arrays of objects)
+// - ArrayOfPrimitivesInput (for arrays of strings/numbers/booleans)
+// - ArrayOfOptionsInput (when options.list is defined)
+
+function MyArrayInput(props: ArrayOfObjectsInputProps) {
+  return <UniversalArrayInput {...props} />
+}
+```
+
+## Common Props
+
+All input components share these common props:
+
+<ParamField path="id" type="string" required>
+  Unique ID for the input element
+</ParamField>
+
+<ParamField path="path" type="Path" required>
+  Field path in the document as an array of segments
+</ParamField>
+
+<ParamField path="level" type="number" required>
+  Nesting level in the form (0 for root fields)
+</ParamField>
+
+<ParamField path="readOnly" type="boolean">
+  Whether the field is read-only
+</ParamField>
+
+<ParamField path="presence" type="FormNodePresence[]">
+  Real-time presence information for collaborative editing
+</ParamField>
+
+<ParamField path="validation" type="ValidationMarker[]">
+  Validation errors, warnings, and info messages
+</ParamField>
+
+<ParamField path="renderDefault" type="(props: InputProps) => React.JSX.Element" required>
+  Default render function for the input
+</ParamField>
+
+## Input Element Props
+
+Primitive inputs (string, number, boolean) receive `elementProps` containing:
+
+```typescript
+interface PrimitiveInputElementProps {
+  id: string
+  value?: string
+  readOnly: boolean
+  placeholder?: string
+  onChange: FormEventHandler
+  onFocus: FocusEventHandler
+  onBlur: FocusEventHandler
+  ref: MutableRefObject<any>
+  'aria-describedby': string | undefined
+}
+```
+
+Complex inputs (object, array) receive:
+
+```typescript
+interface ComplexElementProps {
+  id: string
+  onFocus: FocusEventHandler
+  onBlur: FocusEventHandler
+  ref: MutableRefObject<any>
+  'aria-describedby': string | undefined
+}
+```
+
+## FormInput Component
+
+The `FormInput` component renders a specific field at a given path within an object or array input.
+
+<ParamField path="absolutePath" type="Path" required>
+  Absolute path to the field to render
+</ParamField>
+
+<ParamField path="relativePath" type="Path">
+  Relative path from the current input (alternative to absolutePath)
+</ParamField>
+
+<ParamField path="includeField" type="boolean">
+  Whether to render the field wrapper with label (default: false)
+</ParamField>
+
+<ParamField path="includeItem" type="boolean">
+  Whether to render the array item wrapper (default: false)
+</ParamField>
+
+```tsx
+import {FormInput} from 'sanity'
+
+// Render a nested field
+function MyComponent(props: ObjectInputProps) {
+  return (
+    <FormInput
+      {...props}
+      relativePath={['author', 'name']}
+      includeField
+    />
+  )
+}
+```
+
+## Related
+
+- [Form Hooks](/api/form/hooks) - Hooks for accessing form state and values
+- [Validation API](/api/form/validation) - Define validation rules for fields

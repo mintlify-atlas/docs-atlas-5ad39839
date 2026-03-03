@@ -1,0 +1,363 @@
+---
+title: Studio Hooks
+description: React hooks for accessing Studio context, tools, workspaces, and configuration
+---
+
+Studio hooks provide access to Studio-level context and functionality. These hooks must be used within components rendered inside the Studio.
+
+## useTools
+
+Access the configured Studio tools.
+
+```tsx
+import {useTools} from 'sanity'
+
+function ToolSwitcher() {
+  const tools = useTools()
+  
+  return (
+    <div>
+      {tools.map(tool => (
+        <button key={tool.name}>
+          {tool.icon && <tool.icon />}
+          {tool.title}
+        </button>
+      ))}
+    </div>
+  )
+}
+```
+
+<ResponseField name="tools" type="Tool[]">
+  Array of configured Studio tools
+  
+  <ResponseField name="name" type="string">
+    Tool identifier (used in URL)
+  </ResponseField>
+  
+  <ResponseField name="title" type="string">
+    Display title
+  </ResponseField>
+  
+  <ResponseField name="icon" type="ComponentType">
+    Tool icon component
+  </ResponseField>
+  
+  <ResponseField name="component" type="ComponentType">
+    Tool component to render
+  </ResponseField>
+</ResponseField>
+
+## useWorkspace
+
+Access the current workspace configuration.
+
+```tsx
+import {useWorkspace} from 'sanity'
+
+function WorkspaceInfo() {
+  const workspace = useWorkspace()
+  
+  return (
+    <div>
+      <h2>{workspace.title}</h2>
+      <p>Project: {workspace.projectId}</p>
+      <p>Dataset: {workspace.dataset}</p>
+    </div>
+  )
+}
+```
+
+<ResponseField name="workspace" type="Workspace">
+  Current workspace configuration
+  
+  <ResponseField name="name" type="string">
+    Workspace identifier
+  </ResponseField>
+  
+  <ResponseField name="title" type="string">
+    Workspace display title
+  </ResponseField>
+  
+  <ResponseField name="projectId" type="string">
+    Sanity project ID
+  </ResponseField>
+  
+  <ResponseField name="dataset" type="string">
+    Dataset name
+  </ResponseField>
+  
+  <ResponseField name="schema" type="Schema">
+    Workspace schema
+  </ResponseField>
+  
+  <ResponseField name="tools" type="Tool[]">
+    Configured tools
+  </ResponseField>
+</ResponseField>
+
+## useWorkspaces
+
+Access all configured workspaces (for multi-workspace Studios).
+
+```tsx
+import {useWorkspaces} from 'sanity'
+
+function WorkspaceSelector() {
+  const workspaces = useWorkspaces()
+  
+  return (
+    <select>
+      {workspaces.map(ws => (
+        <option key={ws.name} value={ws.name}>
+          {ws.title}
+        </option>
+      ))}
+    </select>
+  )
+}
+```
+
+<ResponseField name="workspaces" type="Workspace[]">
+  Array of all configured workspaces
+</ResponseField>
+
+## useColorScheme
+
+Access and control the Studio color scheme.
+
+```tsx
+import {useColorScheme} from 'sanity'
+
+function ThemeSwitcher() {
+  const {scheme, setScheme} = useColorScheme()
+  
+  return (
+    <button onClick={() => setScheme(scheme === 'dark' ? 'light' : 'dark')}>
+      {scheme === 'dark' ? '☀️' : '🌙'}
+    </button>
+  )
+}
+```
+
+<ResponseField name="scheme" type="'light' | 'dark' | 'system'">
+  Current color scheme
+</ResponseField>
+
+<ResponseField name="setScheme" type="(scheme: 'light' | 'dark' | 'system') => void">
+  Function to change the color scheme
+</ResponseField>
+
+## useFeatureEnabled
+
+Check if a Studio feature is enabled.
+
+```tsx
+import {useFeatureEnabled} from 'sanity'
+
+function ConditionalFeature() {
+  const isEnabled = useFeatureEnabled('myFeature')
+  
+  if (!isEnabled) return null
+  
+  return <div>Feature content</div>
+}
+```
+
+<ParamField path="featureName" type="string" required>
+  Name of the feature to check
+</ParamField>
+
+<ResponseField name="enabled" type="boolean">
+  Whether the feature is enabled
+</ResponseField>
+
+## useCurrentUser
+
+Access information about the currently logged-in user.
+
+```tsx
+import {useCurrentUser} from 'sanity'
+
+function UserProfile() {
+  const currentUser = useCurrentUser()
+  
+  if (!currentUser) return <div>Not logged in</div>
+  
+  return (
+    <div>
+      <img src={currentUser.profileImage} alt={currentUser.name} />
+      <h3>{currentUser.name}</h3>
+      <p>{currentUser.email}</p>
+    </div>
+  )
+}
+```
+
+<ResponseField name="user" type="CurrentUser | null">
+  Current user information or null if not authenticated
+  
+  <ResponseField name="id" type="string">
+    User ID
+  </ResponseField>
+  
+  <ResponseField name="name" type="string">
+    User's display name
+  </ResponseField>
+  
+  <ResponseField name="email" type="string">
+    User's email address
+  </ResponseField>
+  
+  <ResponseField name="profileImage" type="string">
+    URL to user's profile image
+  </ResponseField>
+  
+  <ResponseField name="roles" type="Role[]">
+    User's roles in the project
+  </ResponseField>
+</ResponseField>
+
+## useStudioUrl
+
+Generate URLs to different parts of the Studio.
+
+```tsx
+import {useStudioUrl} from 'sanity'
+
+function DocumentLink({documentId, documentType}: Props) {
+  const {resolveUrlFor} = useStudioUrl()
+  
+  const url = resolveUrlFor({
+    intent: 'edit',
+    id: documentId,
+    type: documentType
+  })
+  
+  return <a href={url}>Edit document</a>
+}
+```
+
+<ResponseField name="resolveUrlFor" type="(params: UrlParams) => string">
+  Function to resolve Studio URLs
+  
+  <ParamField path="params" type="object" required>
+    URL parameters
+    
+    <ParamField path="intent" type="'edit' | 'create'" required>
+      Intent type
+    </ParamField>
+    
+    <ParamField path="id" type="string" optional>
+      Document ID (for edit intent)
+    </ParamField>
+    
+    <ParamField path="type" type="string" optional>
+      Document type
+    </ParamField>
+    
+    <ParamField path="params" type="Record<string, string>" optional>
+      Additional query parameters
+    </ParamField>
+  </ParamField>
+</ResponseField>
+
+## useConnectionState
+
+Monitor the Studio's connection to Sanity's backend.
+
+```tsx
+import {useConnectionState} from 'sanity'
+
+function ConnectionStatus() {
+  const connectionState = useConnectionState()
+  
+  return (
+    <div>
+      Status: {connectionState}
+    </div>
+  )
+}
+```
+
+<ResponseField name="connectionState" type="'connected' | 'connecting' | 'reconnecting' | 'disconnected'">
+  Current connection state
+</ResponseField>
+
+## useSource
+
+Access the current source (workspace) context.
+
+```tsx
+import {useSource} from 'sanity'
+
+function SourceInfo() {
+  const source = useSource()
+  
+  return (
+    <div>
+      <p>Project: {source.projectId}</p>
+      <p>Dataset: {source.dataset}</p>
+    </div>
+  )
+}
+```
+
+<ResponseField name="source" type="Source">
+  Source configuration and utilities
+  
+  <ResponseField name="projectId" type="string">
+    Project ID
+  </ResponseField>
+  
+  <ResponseField name="dataset" type="string">
+    Dataset name
+  </ResponseField>
+  
+  <ResponseField name="getClient" type="(options: SourceClientOptions) => SanityClient">
+    Function to get a configured client
+  </ResponseField>
+</ResponseField>
+
+## Example: Custom Status Bar
+
+```tsx
+import {
+  useCurrentUser,
+  useConnectionState,
+  useWorkspace,
+  useColorScheme
+} from 'sanity'
+import {Card, Flex, Text, Badge} from '@sanity/ui'
+
+function StatusBar() {
+  const user = useCurrentUser()
+  const connection = useConnectionState()
+  const workspace = useWorkspace()
+  const {scheme, setScheme} = useColorScheme()
+  
+  return (
+    <Card padding={3} borderTop>
+      <Flex justify="space-between" align="center">
+        <Flex gap={3} align="center">
+          <Badge tone={connection === 'connected' ? 'positive' : 'critical'}>
+            {connection}
+          </Badge>
+          <Text size={1} muted>
+            {workspace.title} • {user?.name}
+          </Text>
+        </Flex>
+        <button onClick={() => setScheme(scheme === 'dark' ? 'light' : 'dark')}>
+          Toggle theme
+        </button>
+      </Flex>
+    </Card>
+  )
+}
+```
+
+## Related
+
+- [Studio Components](/api/studio/components)
+- [Document Store Hooks](/api/store/hooks)
+- [Configuration](/guides/configuring-sanity-studio)

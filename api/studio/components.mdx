@@ -1,0 +1,309 @@
+---
+title: Studio Components
+description: Core React components for building and customizing Sanity Studio
+---
+
+Studio components provide the building blocks for creating custom Studio interfaces and extending the default Studio experience.
+
+## Studio
+
+The root Studio component that renders the complete Sanity Studio interface.
+
+```tsx
+import {Studio} from 'sanity'
+import config from './sanity.config'
+
+function App() {
+  return <Studio config={config} />
+}
+```
+
+<ParamField path="config" type="Config | Config[]" required>
+  Studio configuration object or array of workspace configurations
+</ParamField>
+
+<ParamField path="basePath" type="string" optional>
+  Base path for the Studio when embedded in another application (e.g., `'/admin'`)
+</ParamField>
+
+<ParamField path="scheme" type="'light' | 'dark' | 'system'" optional>
+  Color scheme to use. If provided without `onSchemeChange`, the appearance dropdown is hidden.
+</ParamField>
+
+<ParamField path="onSchemeChange" type="(scheme: StudioThemeColorSchemeKey) => void" optional>
+  Callback fired when user changes the color scheme in the appearance menu
+</ParamField>
+
+<ParamField path="unstable_globalStyles" type="boolean" optional>
+  Whether to inject global styles (default: true in standalone mode)
+</ParamField>
+
+<ParamField path="unstable_history" type="RouterHistory" optional>
+  Custom router history implementation for controlling navigation
+</ParamField>
+
+<ParamField path="unstable_noAuthBoundary" type="boolean" optional>
+  Disable authentication boundary (for custom auth implementations)
+</ParamField>
+
+### Example: Embedded Studio
+
+```tsx
+import {Studio} from 'sanity'
+import {usePrefersDark} from '@sanity/ui'
+import {useState} from 'react'
+
+function EmbeddedStudio() {
+  const prefersDark = usePrefersDark()
+  const [scheme, setScheme] = useState<'light' | 'dark' | 'system'>('system')
+  const resolvedScheme = scheme === 'system' 
+    ? (prefersDark ? 'dark' : 'light')
+    : scheme
+
+  return (
+    <div style={{colorScheme: resolvedScheme}}>
+      <AppHeader scheme={resolvedScheme} />
+      <Studio 
+        config={config}
+        basePath="/admin"
+        scheme={scheme}
+        onSchemeChange={setScheme}
+      />
+    </div>
+  )
+}
+```
+
+## StudioProvider
+
+Provider component that wraps Studio functionality without rendering the layout. Use this when you need Studio context in a custom interface.
+
+```tsx
+import {StudioProvider, StudioLayout} from 'sanity'
+import config from './sanity.config'
+
+function CustomStudio() {
+  return (
+    <StudioProvider config={config}>
+      <CustomHeader />
+      <StudioLayout />
+    </StudioProvider>
+  )
+}
+```
+
+<ParamField path="config" type="Config | Config[]" required>
+  Studio configuration
+</ParamField>
+
+<ParamField path="basePath" type="string" optional>
+  Base path for routing
+</ParamField>
+
+<ParamField path="scheme" type="'light' | 'dark' | 'system'" optional>
+  Color scheme
+</ParamField>
+
+<ParamField path="onSchemeChange" type="(scheme: StudioThemeColorSchemeKey) => void" optional>
+  Scheme change handler
+</ParamField>
+
+<ParamField path="children" type="ReactNode" required>
+  Child components that need access to Studio context
+</ParamField>
+
+## StudioLayout
+
+Renders the default Studio layout (navbar, tools, panels). Use with `StudioProvider` for custom Studio shells.
+
+```tsx
+import {StudioProvider, StudioLayout} from 'sanity'
+
+function CustomStudio() {
+  return (
+    <StudioProvider config={config}>
+      <CustomBanner />
+      <StudioLayout />
+    </StudioProvider>
+  )
+}
+```
+
+## Pane Components
+
+Components for building custom panes and layouts within the Studio.
+
+### Pane
+
+Container component for custom panes.
+
+```tsx
+import {Pane} from 'sanity/structure'
+
+function CustomPane() {
+  return (
+    <Pane id="custom-pane" title="My Custom Pane">
+      <div>Pane content</div>
+    </Pane>
+  )
+}
+```
+
+<ParamField path="id" type="string" required>
+  Unique pane identifier
+</ParamField>
+
+<ParamField path="title" type="string" optional>
+  Pane title displayed in the header
+</ParamField>
+
+<ParamField path="children" type="ReactNode" required>
+  Pane content
+</ParamField>
+
+### PaneContent
+
+Scrollable content container for panes.
+
+```tsx
+import {Pane, PaneContent} from 'sanity/structure'
+
+function CustomPane() {
+  return (
+    <Pane id="custom" title="Custom">
+      <PaneContent>
+        <div>Scrollable content</div>
+      </PaneContent>
+    </Pane>
+  )
+}
+```
+
+### PaneLayout
+
+Layout component for organizing pane content.
+
+```tsx
+import {Pane, PaneLayout} from 'sanity/structure'
+
+function CustomPane() {
+  return (
+    <Pane id="custom" title="Custom">
+      <PaneLayout>
+        <div>Organized content</div>
+      </PaneLayout>
+    </Pane>
+  )
+}
+```
+
+## Preview Components
+
+Components for rendering document previews.
+
+### SanityDefaultPreview
+
+Default preview component for documents.
+
+```tsx
+import {SanityDefaultPreview} from 'sanity'
+
+function DocumentItem({document}: Props) {
+  return (
+    <SanityDefaultPreview
+      value={document}
+      schemaType={schemaType}
+      layout="default"
+    />
+  )
+}
+```
+
+<ParamField path="value" type="SanityDocument" required>
+  Document to preview
+</ParamField>
+
+<ParamField path="schemaType" type="SchemaType" required>
+  Schema type definition
+</ParamField>
+
+<ParamField path="layout" type="'default' | 'card' | 'media' | 'detail'" optional>
+  Preview layout style
+</ParamField>
+
+## Dialog Components
+
+Components for modal dialogs and confirmations.
+
+### ConfirmDeleteDialog
+
+Confirmation dialog for document deletion.
+
+```tsx
+import {ConfirmDeleteDialog} from 'sanity/structure'
+
+function DeleteButton({document}: Props) {
+  const [open, setOpen] = useState(false)
+  
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Delete</Button>
+      {open && (
+        <ConfirmDeleteDialog
+          id={document._id}
+          type={document._type}
+          onCancel={() => setOpen(false)}
+          onConfirm={async () => {
+            await deleteDocument(document._id)
+            setOpen(false)
+          }}
+        />
+      )}
+    </>
+  )
+}
+```
+
+<ParamField path="id" type="string" required>
+  Document ID to delete
+</ParamField>
+
+<ParamField path="type" type="string" required>
+  Document type
+</ParamField>
+
+<ParamField path="onCancel" type="() => void" required>
+  Cancel handler
+</ParamField>
+
+<ParamField path="onConfirm" type="() => void | Promise<void>" required>
+  Confirm handler
+</ParamField>
+
+## Example: Custom Tool Layout
+
+```tsx
+import {StudioProvider, Pane, PaneContent} from 'sanity'
+import {Card, Stack, Heading} from '@sanity/ui'
+
+function CustomTool() {
+  return (
+    <Pane id="custom-tool" title="Analytics">
+      <PaneContent>
+        <Card padding={4}>
+          <Stack space={4}>
+            <Heading>Document Statistics</Heading>
+            <DocumentStats />
+          </Stack>
+        </Card>
+      </PaneContent>
+    </Pane>
+  )
+}
+```
+
+## Related
+
+- [Studio Hooks](/api/studio/hooks)
+- [Studio Theming](/api/studio/theming)
+- [Custom Tools](/guides/custom-tools)

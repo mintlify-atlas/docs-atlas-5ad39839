@@ -1,0 +1,537 @@
+---
+title: Management Commands
+description: CLI commands for managing Sanity projects, authentication, documentation access, and development tools
+---
+
+Sanity CLI provides various commands for managing projects, authentication, accessing documentation, and development utilities beyond the core build/deploy workflow.
+
+## Project Management
+
+### Open Management Interface
+
+Open your project's management interface in a web browser:
+
+```bash
+sanity manage
+```
+
+This opens:
+
+- `https://www.sanity.io/manage/project/<project-id>` (if in a project directory)
+- `https://www.sanity.io/manage/` (if not in a project)
+
+<Tip>
+The management interface allows you to configure API settings, CORS origins, datasets, team members, and more.
+</Tip>
+
+### List Projects
+
+List all projects you have access to:
+
+```bash
+sanity projects list
+```
+
+Output:
+
+```
+Your projects:
+  abc123 - My Awesome Project
+  def456 - E-commerce Store
+  ghi789 - Blog CMS
+```
+
+### Create Project
+
+Create a new Sanity project:
+
+```bash
+sanity projects create
+```
+
+You'll be prompted for:
+
+- Project name
+- Organization (if you belong to multiple)
+- Project plan
+
+## Authentication
+
+### Login
+
+Authenticate the CLI:
+
+```bash
+sanity login
+```
+
+Options:
+
+- `--sso <slug>` - Log in using Single Sign-On
+- `--provider <providerId>` - Authenticate against a specific provider
+- `--no-open` - Don't open browser, only print URL
+
+<CodeGroup>
+```bash Default login
+sanity login
+```
+
+```bash SSO login
+sanity login --sso my-organization
+```
+
+```bash GitHub login without opening browser
+sanity login --provider github --no-open
+```
+</CodeGroup>
+
+### Logout
+
+Log out from the CLI:
+
+```bash
+sanity logout
+```
+
+This:
+
+- Revokes the current session
+- Clears stored authentication token
+- Clears cached telemetry consent
+
+## Documentation Access
+
+### Browse Documentation
+
+Open Sanity documentation in your browser:
+
+```bash
+sanity docs browse
+```
+
+This opens [sanity.io/docs](https://www.sanity.io/docs).
+
+### Search Documentation
+
+Search the documentation from the CLI:
+
+```bash
+sanity docs search <query>
+```
+
+Example:
+
+```bash
+sanity docs search "portable text"
+```
+
+### Read Documentation
+
+Read documentation in the terminal:
+
+```bash
+sanity docs read <topic>
+```
+
+Example:
+
+```bash
+sanity docs read "schema-types"
+```
+
+## Development Tools
+
+### Debug Information
+
+Gather debugging information:
+
+```bash
+sanity debug
+```
+
+Outputs:
+
+- Sanity CLI version
+- Node.js version
+- Package versions
+- Project configuration
+- System information
+
+For sensitive information (auth tokens):
+
+```bash
+sanity debug --secrets
+```
+
+<Warning>
+The `--secrets` flag exposes authentication tokens. Only use when troubleshooting and never share the output publicly.
+</Warning>
+
+### Check Versions
+
+Show installed versions of Sanity packages:
+
+```bash
+sanity versions
+```
+
+Output:
+
+```
+Installed Sanity modules:
+  @sanity/cli: 3.42.0
+  sanity: 5.13.0
+  @sanity/vision: 3.42.0
+  @sanity/ui: 2.0.0
+```
+
+### Install Plugin
+
+Install a Sanity plugin:
+
+```bash
+sanity install <plugin-name>
+```
+
+Example:
+
+```bash
+sanity install @sanity/vision
+```
+
+This:
+
+1. Installs the npm package
+2. Adds it to `package.json`
+3. Optionally adds it to `sanity.config.ts`
+
+<Note>
+Modern Sanity projects use standard npm/pnpm/yarn commands. The `install` command is primarily for backward compatibility.
+</Note>
+
+## Type Generation
+
+### Generate TypeScript Types
+
+Generate TypeScript types from your schema:
+
+```bash
+sanity typegen generate
+```
+
+This creates TypeScript definitions based on your schema files.
+
+Options:
+
+- `--output <path>` - Output file path (default: `sanity.types.ts`)
+- `--watch` - Watch for changes and regenerate
+
+Example:
+
+```bash
+sanity typegen generate --output ./types/sanity-schema.ts
+```
+
+## Telemetry
+
+Manage CLI telemetry settings.
+
+### Check Status
+
+```bash
+sanity telemetry status
+```
+
+### Enable Telemetry
+
+```bash
+sanity telemetry enable
+```
+
+### Disable Telemetry
+
+```bash
+sanity telemetry disable
+```
+
+<Tip>
+Telemetry helps improve Sanity by sharing anonymous usage data. It can be disabled at any time.
+</Tip>
+
+## Sanity Functions
+
+Manage Sanity Functions (serverless functions).
+
+### Development Server
+
+Start local functions development server:
+
+```bash
+sanity functions dev
+```
+
+### View Logs
+
+View function execution logs:
+
+```bash
+sanity functions logs
+```
+
+### Test Functions
+
+Test functions locally:
+
+```bash
+sanity functions test
+```
+
+### Manage Environment Variables
+
+Manage function environment variables:
+
+```bash
+sanity functions env
+```
+
+## Blueprints
+
+Manage infrastructure blueprints (Infrastructure as Code).
+
+### Initialize Blueprint
+
+```bash
+sanity blueprints init
+```
+
+### Plan Changes
+
+Preview infrastructure changes:
+
+```bash
+sanity blueprints plan
+```
+
+### Deploy Blueprint
+
+Apply infrastructure changes:
+
+```bash
+sanity blueprints deploy
+```
+
+### View Blueprint Info
+
+```bash
+sanity blueprints info
+```
+
+### View Logs
+
+```bash
+sanity blueprints logs
+```
+
+### Destroy Infrastructure
+
+```bash
+sanity blueprints destroy
+```
+
+<Warning>
+The `destroy` command permanently removes infrastructure resources. Use with caution.
+</Warning>
+
+## OpenAPI
+
+Interact with Sanity OpenAPI specifications.
+
+### List Specifications
+
+```bash
+sanity openapi list
+```
+
+### Get Specification
+
+```bash
+sanity openapi get <spec-id>
+```
+
+## Code Transformation
+
+### Run Codemod
+
+Run codemods to transform your code:
+
+```bash
+sanity codemod <codemod-name>
+```
+
+Codemods help with:
+
+- Migrating between major versions
+- Updating deprecated patterns
+- Transforming schema definitions
+
+## Learning Resources
+
+### Interactive Learning
+
+Access interactive learning resources:
+
+```bash
+sanity learn
+```
+
+This opens Sanity's learning platform in your browser.
+
+## AI Editor Integration (MCP)
+
+Configure Model Context Protocol for AI editor integration:
+
+```bash
+sanity mcp configure
+```
+
+This sets up:
+
+- Cursor integration
+- Windsurf integration
+- Other MCP-compatible editors
+
+<Tip>
+MCP integration allows AI coding assistants to understand your Sanity schema and provide better suggestions.
+</Tip>
+
+## Help
+
+Get help for any command:
+
+```bash
+sanity help
+sanity help <command>
+```
+
+Examples:
+
+<CodeGroup>
+```bash General help
+sanity help
+```
+
+```bash Command-specific help
+sanity help deploy
+sanity help init
+sanity help dev
+```
+</CodeGroup>
+
+## Configuration Files
+
+Management commands read from:
+
+### sanity.cli.ts
+
+CLI-specific configuration:
+
+```typescript sanity.cli.ts
+import {defineCliConfig} from 'sanity/cli'
+
+export default defineCliConfig({
+  api: {
+    projectId: 'abc123',
+    dataset: 'production',
+  },
+  deployment: {
+    appId: 'your-app-id',
+  },
+  autoUpdates: true,
+})
+```
+
+### sanity.config.ts
+
+Studio configuration:
+
+```typescript sanity.config.ts
+import {defineConfig} from 'sanity'
+import {structureTool} from 'sanity/structure'
+
+export default defineConfig({
+  name: 'default',
+  title: 'My Studio',
+  projectId: 'abc123',
+  dataset: 'production',
+  plugins: [structureTool()],
+})
+```
+
+## Environment Variables
+
+Management commands respect:
+
+- `SANITY_AUTH_TOKEN` - Authentication token (for CI/CD)
+- `SANITY_STUDIO_PROJECT_ID` - Override project ID
+- `SANITY_STUDIO_DATASET` - Override dataset
+
+Example CI usage:
+
+```bash
+SANITY_AUTH_TOKEN=${{ secrets.SANITY_TOKEN }} sanity deploy --yes
+```
+
+## Common Workflows
+
+### Initial Project Setup
+
+```bash
+# Create and configure a new project
+npm create sanity@latest
+cd my-sanity-project
+sanity login
+sanity dev
+```
+
+### Adding Team Members
+
+```bash
+# Open project management
+sanity manage
+
+# Navigate to "Team" and invite members
+```
+
+### Debugging Issues
+
+```bash
+# Gather debug info
+sanity debug
+
+# Check versions
+sanity versions
+
+# Search documentation
+sanity docs search "error message"
+```
+
+### Type-Safe Development
+
+```bash
+# Generate TypeScript types from schema
+sanity typegen generate
+
+# Start development with type safety
+sanity dev
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="CLI Overview" icon="terminal" href="/cli/overview">
+    Return to CLI overview and command reference
+  </Card>
+  <Card title="Initialize Project" icon="rocket" href="/cli/init">
+    Learn about project initialization
+  </Card>
+</CardGroup>

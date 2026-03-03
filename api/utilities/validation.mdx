@@ -1,0 +1,443 @@
+---
+title: Validation Utilities
+description: Utilities for validating documents and working with validation rules
+---
+
+Validation utilities help you validate documents, work with validation rules, and handle validation errors in Sanity Studio.
+
+## validateDocument
+
+Validate a document against its schema and custom rules.
+
+```ts
+import {validateDocument} from 'sanity'
+
+const result = await validateDocument({
+  document,
+  workspace,
+  getClient,
+})
+```
+
+<ParamField path="document" type="SanityDocument" required>
+  The document to validate
+</ParamField>
+
+<ParamField path="workspace" type="Workspace" required>
+  Current workspace configuration
+</ParamField>
+
+<ParamField path="getClient" type="(config: SourceClientOptions) => SanityClient" required>
+  Function to get a configured Sanity client
+</ParamField>
+
+<ParamField path="schema" type="Schema" optional>
+  Schema to validate against (defaults to workspace schema)
+</ParamField>
+
+<ParamField path="maxCustomValidationConcurrency" type="number" optional>
+  Maximum concurrent custom validation functions. Default: `5`
+</ParamField>
+
+<ParamField path="maxFetchConcurrency" type="number" optional>
+  Maximum concurrent fetch requests during validation. Default: `25`
+</ParamField>
+
+<ResponseField name="markers" type="ValidationMarker[]">
+  Array of validation markers
+  
+  <ResponseField name="level" type="'error' | 'warning' | 'info'">
+    Severity level
+  </ResponseField>
+  
+  <ResponseField name="path" type="Path">
+    Field path where the issue occurs
+  </ResponseField>
+  
+  <ResponseField name="message" type="string">
+    Validation message
+  </ResponseField>
+  
+  <ResponseField name="item" type="ValidationMarker">
+    Nested validation details
+  </ResponseField>
+</ResponseField>
+
+### Example
+
+```tsx
+import {validateDocument, useWorkspace, useSource} from 'sanity'
+import {useState} from 'react'
+import {Button, Card, Stack, Text} from '@sanity/ui'
+
+function DocumentValidator({document}: {document: SanityDocument}) {
+  const workspace = useWorkspace()
+  const source = useSource()
+  const [markers, setMarkers] = useState([])
+  const [validating, setValidating] = useState(false)
+  
+  const validate = async () => {
+    setValidating(true)
+    
+    const result = await validateDocument({
+      document,
+      workspace,
+      getClient: source.getClient,
+    })
+    
+    setMarkers(result)
+    setValidating(false)
+  }
+  
+  return (
+    <Stack space={3}>
+      <Button onClick={validate} loading={validating}>
+        Validate Document
+      </Button>
+      
+      {markers.length > 0 && (
+        <Card padding={3} tone="critical">
+          <Stack space={2}>
+            {markers.map((marker, i) => (
+              <Text key={i} size={1}>
+                {marker.level}: {marker.message}
+              </Text>
+            ))}
+          </Stack>
+        </Card>
+      )}
+    </Stack>
+  )
+}
+```
+
+## validateDocumentWithReferences
+
+Validate a document including reference validation.
+
+```ts
+import {validateDocumentWithReferences} from 'sanity'
+
+const {validation, referencedDocuments} = await validateDocumentWithReferences({
+  document,
+  workspace,
+  getClient,
+})
+```
+
+<ParamField path="document" type="SanityDocument" required>
+  Document to validate
+</ParamField>
+
+<ParamField path="workspace" type="Workspace" required>
+  Workspace configuration
+</ParamField>
+
+<ParamField path="getClient" type="function" required>
+  Client getter function
+</ParamField>
+
+<ResponseField name="validation" type="ValidationStatus">
+  Validation result
+  
+  <ResponseField name="isValidating" type="boolean">
+    Whether validation is in progress
+  </ResponseField>
+  
+  <ResponseField name="markers" type="ValidationMarker[]">
+    Validation markers
+  </ResponseField>
+  
+  <ResponseField name="hasError" type="boolean">
+    Whether there are error-level markers
+  </ResponseField>
+  
+  <ResponseField name="hasWarning" type="boolean">
+    Whether there are warning-level markers
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="referencedDocuments" type="SanityDocument[]">
+  Documents referenced by the validated document
+</ResponseField>
+
+## useValidationStatus
+
+Hook to observe document validation status:
+
+```tsx
+import {useValidationStatus} from 'sanity'
+
+function ValidationIndicator({documentId, documentType}: Props) {
+  const {isValidating, markers} = useValidationStatus(documentId, documentType)
+  
+  if (isValidating) return <Spinner />
+  
+  const errors = markers.filter(m => m.level === 'error')
+  
+  return (
+    <Badge tone={errors.length > 0 ? 'critical' : 'positive'}>
+      {errors.length > 0 ? `${errors.length} errors` : 'Valid'}
+    </Badge>
+  )
+}
+```
+
+<ParamField path="documentId" type="string" required>
+  Document ID
+</ParamField>
+
+<ParamField path="documentType" type="string" required>
+  Document type
+</ParamField>
+
+<ResponseField name="status" type="ValidationStatus">
+  Current validation status
+  
+  <ResponseField name="isValidating" type="boolean">
+    Whether validation is in progress
+  </ResponseField>
+  
+  <ResponseField name="markers" type="ValidationMarker[]">
+    Validation markers
+  </ResponseField>
+  
+  <ResponseField name="hasError" type="boolean">
+    Whether there are errors
+  </ResponseField>
+  
+  <ResponseField name="hasWarning" type="boolean">
+    Whether there are warnings
+  </ResponseField>
+</ResponseField>
+
+## Rule
+
+Validation rule builder:
+
+```ts
+import {Rule} from 'sanity'
+
+export default {
+  name: 'article',
+  type: 'document',
+  fields: [
+    {
+      name: 'title',
+      type: 'string',
+      validation: (Rule: Rule) => Rule.required().min(10).max(100),
+    },
+    {
+      name: 'email',
+      type: 'string',
+      validation: (Rule: Rule) => Rule.email(),
+    },
+  ],
+}
+```
+
+### Validation Methods
+
+<ParamField path="required" type="function">
+  Mark field as required
+  
+  ```ts
+  Rule.required()
+  ```
+</ParamField>
+
+<ParamField path="min" type="function">
+  Minimum value or length
+  
+  ```ts
+  Rule.min(10)
+  ```
+</ParamField>
+
+<ParamField path="max" type="function">
+  Maximum value or length
+  
+  ```ts
+  Rule.max(100)
+  ```
+</ParamField>
+
+<ParamField path="length" type="function">
+  Exact length (for arrays and strings)
+  
+  ```ts
+  Rule.length(5)
+  ```
+</ParamField>
+
+<ParamField path="email" type="function">
+  Validate as email
+  
+  ```ts
+  Rule.email()
+  ```
+</ParamField>
+
+<ParamField path="regex" type="function">
+  Validate against regex pattern
+  
+  ```ts
+  Rule.regex(/^[A-Z]/, {name: 'uppercase', invert: false})
+  ```
+</ParamField>
+
+<ParamField path="uri" type="function">
+  Validate as URI
+  
+  ```ts
+  Rule.uri({scheme: ['http', 'https']})
+  ```
+</ParamField>
+
+<ParamField path="custom" type="function">
+  Custom validation function
+  
+  ```ts
+  Rule.custom((value) => {
+    if (value && value.includes('badword')) {
+      return 'Cannot contain bad words'
+    }
+    return true
+  })
+  ```
+</ParamField>
+
+<ParamField path="error" type="function">
+  Set custom error message
+  
+  ```ts
+  Rule.required().error('Title is required')
+  ```
+</ParamField>
+
+<ParamField path="warning" type="function">
+  Set as warning instead of error
+  
+  ```ts
+  Rule.min(10).warning('Title should be at least 10 characters')
+  ```
+</ParamField>
+
+## inferFromSchema
+
+Infer validation rules from schema:
+
+```ts
+import {inferFromSchema} from 'sanity'
+
+const rules = inferFromSchema(schema, schemaType)
+```
+
+<ParamField path="schema" type="Schema" required>
+  Studio schema
+</ParamField>
+
+<ParamField path="schemaType" type="SchemaType" required>
+  Type to infer rules for
+</ParamField>
+
+<ResponseField name="rules" type="Rule[]">
+  Inferred validation rules
+</ResponseField>
+
+## ValidationContext
+
+Context available to custom validation functions:
+
+```ts
+import {type ValidationContext} from 'sanity'
+
+Rule.custom(async (value, context: ValidationContext) => {
+  const {document, getClient, parent, path} = context
+  
+  const client = getClient({apiVersion: '2024-01-01'})
+  const exists = await client.fetch('count(*[slug.current == $slug]) > 0', {
+    slug: value,
+  })
+  
+  if (exists) return 'Slug must be unique'
+  return true
+})
+```
+
+<ResponseField name="context" type="ValidationContext">
+  Validation context
+  
+  <ResponseField name="document" type="SanityDocument">
+    The document being validated
+  </ResponseField>
+  
+  <ResponseField name="parent" type="any">
+    Parent value in the document tree
+  </ResponseField>
+  
+  <ResponseField name="path" type="Path">
+    Current field path
+  </ResponseField>
+  
+  <ResponseField name="getClient" type="function">
+    Function to get a Sanity client
+  </ResponseField>
+  
+  <ResponseField name="currentUser" type="CurrentUser">
+    Current user information
+  </ResponseField>
+</ResponseField>
+
+## Example: Custom Validation
+
+```ts
+import {type Rule} from 'sanity'
+
+export default {
+  name: 'article',
+  type: 'document',
+  fields: [
+    {
+      name: 'slug',
+      type: 'slug',
+      validation: (Rule: Rule) => [
+        Rule.required(),
+        Rule.custom(async (slug, context) => {
+          if (!slug?.current) return true
+          
+          const {document, getClient} = context
+          const client = getClient({apiVersion: '2024-01-01'})
+          
+          const exists = await client.fetch(
+            'count(*[_type == "article" && slug.current == $slug && _id != $id]) > 0',
+            {slug: slug.current, id: document._id}
+          )
+          
+          return exists ? 'Slug must be unique' : true
+        }),
+      ],
+    },
+    {
+      name: 'publishDate',
+      type: 'datetime',
+      validation: (Rule: Rule) =>
+        Rule.min(new Date().toISOString())
+          .error('Publish date cannot be in the past'),
+    },
+    {
+      name: 'tags',
+      type: 'array',
+      of: [{type: 'string'}],
+      validation: (Rule: Rule) =>
+        Rule.min(1).max(10).unique(),
+    },
+  ],
+}
+```
+
+## Related
+
+- [Validation Guide](/guides/validation)
+- [Schema Types](/guides/schema-types)
+- [Document Store Hooks](/api/store/hooks)

@@ -1,0 +1,377 @@
+---
+title: Internationalization (i18n)
+description: Utilities for translating Studio UI and managing locales
+---
+
+Sanity Studio's internationalization system provides hooks and utilities for translating the Studio UI and managing multiple locales.
+
+## useTranslation
+
+Access translation functions for a given namespace.
+
+```tsx
+import {useTranslation} from 'sanity'
+
+function MyComponent() {
+  const {t} = useTranslation('studio')
+  
+  return <h1>{t('welcome.title')}</h1>
+}
+```
+
+<ParamField path="namespace" type="string | string[]" optional>
+  Translation namespace(s) to load. Common namespaces:
+  - `'studio'` - Studio UI strings
+  - `'validation'` - Validation messages
+  - Custom namespaces from your plugins
+</ParamField>
+
+<ParamField path="options" type="UseTranslationOptions" optional>
+  Translation options
+  
+  <ParamField path="keyPrefix" type="string">
+    Prefix to prepend to all translation keys
+  </ParamField>
+  
+  <ParamField path="lng" type="string">
+    Override the current locale
+  </ParamField>
+</ParamField>
+
+<ResponseField name="t" type="TFunction">
+  Translation function
+  
+  ```ts
+  t('key') // Returns translated string
+  t('key', {defaultValue: 'Fallback'}) // With fallback
+  t('key', {count: 5}) // With interpolation
+  t('key', {name: 'John'}) // With variables
+  ```
+</ResponseField>
+
+### Example with Interpolation
+
+```tsx
+import {useTranslation} from 'sanity'
+
+function WelcomeMessage({userName}: {userName: string}) {
+  const {t} = useTranslation('studio')
+  
+  return (
+    <div>
+      <h1>{t('welcome.title')}</h1>
+      <p>{t('welcome.message', {name: userName})}</p>
+    </div>
+  )
+}
+```
+
+## useLocale
+
+Access current locale information.
+
+```tsx
+import {useLocale} from 'sanity'
+
+function LocaleInfo() {
+  const locale = useLocale()
+  
+  return (
+    <div>
+      <p>Locale: {locale.id}</p>
+      <p>Title: {locale.title}</p>
+    </div>
+  )
+}
+```
+
+<ResponseField name="locale" type="Locale">
+  Current locale information
+  
+  <ResponseField name="id" type="string">
+    Locale identifier (e.g., `'en-US'`, `'nb-NO'`)
+  </ResponseField>
+  
+  <ResponseField name="title" type="string">
+    Display title for the locale
+  </ResponseField>
+  
+  <ResponseField name="weekInfo" type="LocaleWeekInfo">
+    Week information for the locale
+    
+    <ResponseField name="firstDay" type="number">
+      First day of week (0 = Sunday, 1 = Monday)
+    </ResponseField>
+  </ResponseField>
+</ResponseField>
+
+## defineLocale
+
+Define a custom locale for your Studio.
+
+```ts
+import {defineLocale} from 'sanity'
+
+export const myLocale = defineLocale({
+  id: 'en-US',
+  title: 'English (US)',
+  weekInfo: {firstDay: 0}, // Sunday
+})
+```
+
+<ParamField path="id" type="string" required>
+  Locale identifier (e.g., `'en-US'`, `'fr-FR'`)
+</ParamField>
+
+<ParamField path="title" type="string" required>
+  Display title
+</ParamField>
+
+<ParamField path="weekInfo" type="LocaleWeekInfo" optional>
+  Week configuration
+  
+  <ParamField path="firstDay" type="number">
+    First day of week (0-6, where 0 = Sunday)
+  </ParamField>
+</ParamField>
+
+## defineLocaleResourceBundle
+
+Define translation resources for a locale.
+
+```ts
+import {defineLocaleResourceBundle} from 'sanity'
+
+export const enUSBundle = defineLocaleResourceBundle({
+  locale: 'en-US',
+  namespace: 'studio',
+  resources: {
+    'welcome.title': 'Welcome',
+    'welcome.message': 'Hello, {{name}}!',
+    'actions.save': 'Save',
+    'actions.publish': 'Publish',
+  },
+})
+```
+
+<ParamField path="locale" type="string" required>
+  Target locale identifier
+</ParamField>
+
+<ParamField path="namespace" type="string" required>
+  Translation namespace
+</ParamField>
+
+<ParamField path="resources" type="Record<string, string>" required>
+  Key-value pairs of translations
+</ParamField>
+
+## Configuration
+
+Configure locales in your Studio config:
+
+```ts
+import {defineConfig, defineLocale, defineLocaleResourceBundle} from 'sanity'
+
+const frFR = defineLocale({
+  id: 'fr-FR',
+  title: 'French',
+})
+
+const frFRBundle = defineLocaleResourceBundle({
+  locale: 'fr-FR',
+  namespace: 'studio',
+  resources: {
+    'welcome.title': 'Bienvenue',
+    // ... more translations
+  },
+})
+
+export default defineConfig({
+  // ...
+  i18n: {
+    locales: [frFR],
+    bundles: [frFRBundle],
+  },
+})
+```
+
+### i18n Configuration
+
+<ParamField path="locales" type="Locale[]" optional>
+  Available locales for the Studio
+</ParamField>
+
+<ParamField path="bundles" type="LocaleResourceBundle[]" optional>
+  Translation bundles
+</ParamField>
+
+## Translate Component
+
+Component for inline translations:
+
+```tsx
+import {Translate} from 'sanity'
+
+function MyComponent() {
+  return (
+    <div>
+      <Translate t={(t) => t('welcome.title')} />
+      
+      {/* With interpolation */}
+      <Translate 
+        t={(t) => t('welcome.message', {name: 'John'})} 
+      />
+    </div>
+  )
+}
+```
+
+<ParamField path="t" type="(t: TFunction) => string" required>
+  Function that receives translation function and returns translated string
+</ParamField>
+
+## useI18nText
+
+Resolve internationalized text records:
+
+```tsx
+import {useI18nText} from 'sanity'
+
+function SchemaTitle({i18nTitle}: {i18nTitle: I18nTextRecord}) {
+  const title = useI18nText(i18nTitle)
+  
+  return <h2>{title}</h2>
+}
+```
+
+<ParamField path="i18nText" type="I18nTextRecord" required>
+  Internationalized text object with locale keys:
+  
+  ```ts
+  {
+    'en-US': 'Title',
+    'fr-FR': 'Titre'
+  }
+  ```
+</ParamField>
+
+<ResponseField name="text" type="string">
+  Resolved text for current locale, with fallback to default locale
+</ResponseField>
+
+## Example: Multi-language Studio
+
+```ts
+// locales/fr-FR.ts
+import {defineLocale, defineLocaleResourceBundle} from 'sanity'
+
+export const frFR = defineLocale({
+  id: 'fr-FR',
+  title: 'Français',
+  weekInfo: {firstDay: 1}, // Monday
+})
+
+export const frFRResources = defineLocaleResourceBundle({
+  locale: 'fr-FR',
+  namespace: 'studio',
+  resources: {
+    // Common actions
+    'actions.save': 'Enregistrer',
+    'actions.publish': 'Publier',
+    'actions.unpublish': 'Dépublier',
+    'actions.delete': 'Supprimer',
+    
+    // Navigation
+    'nav.structure': 'Structure',
+    'nav.vision': 'Vision',
+    
+    // Document editor
+    'editor.title': 'Titre',
+    'editor.publish-info': 'Publié le {{date}}',
+  },
+})
+
+// sanity.config.ts
+import {defineConfig} from 'sanity'
+import {frFR, frFRResources} from './locales/fr-FR'
+
+export default defineConfig({
+  // ...
+  i18n: {
+    locales: [frFR],
+    bundles: [frFRResources],
+  },
+})
+
+// Usage in component
+import {useTranslation} from 'sanity'
+import {Button} from '@sanity/ui'
+
+function SaveButton() {
+  const {t} = useTranslation('studio')
+  
+  return (
+    <Button text={t('actions.save')} tone="primary" />
+  )
+}
+```
+
+## Example: Plugin with Translations
+
+```ts
+// myPlugin.ts
+import {definePlugin, defineLocaleResourceBundle} from 'sanity'
+
+const myPluginBundle = defineLocaleResourceBundle({
+  locale: 'en-US',
+  namespace: 'my-plugin',
+  resources: {
+    'tool.title': 'My Tool',
+    'tool.description': 'Description of my tool',
+    'action.import': 'Import Data',
+    'action.export': 'Export Data',
+  },
+})
+
+export const myPlugin = definePlugin({
+  name: 'my-plugin',
+  i18n: {
+    bundles: [myPluginBundle],
+  },
+  tools: [
+    {
+      name: 'my-tool',
+      // Tool will use 'my-plugin' namespace for translations
+      component: MyToolComponent,
+    },
+  ],
+})
+
+// MyToolComponent.tsx
+import {useTranslation} from 'sanity'
+
+function MyToolComponent() {
+  const {t} = useTranslation('my-plugin')
+  
+  return (
+    <div>
+      <h1>{t('tool.title')}</h1>
+      <p>{t('tool.description')}</p>
+    </div>
+  )
+}
+```
+
+## Available Namespaces
+
+- `'studio'` - Core Studio UI strings
+- `'validation'` - Validation messages
+- `'copy-paste'` - Copy/paste functionality
+- Plugin-specific namespaces defined by installed plugins
+
+## Related
+
+- [Studio Hooks](/api/studio/hooks)
+- [Internationalization Guide](/guides/internationalization)
+- [Plugins](/guides/plugins)

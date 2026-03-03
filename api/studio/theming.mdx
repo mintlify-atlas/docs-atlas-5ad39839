@@ -1,0 +1,357 @@
+---
+title: Studio Theming
+description: Customize the appearance of Sanity Studio with themes, color schemes, and design tokens
+---
+
+Sanity Studio's appearance can be customized through themes, which control colors, fonts, and other design tokens.
+
+## StudioTheme
+
+The `StudioTheme` interface extends Sanity UI's `RootTheme` with Studio-specific customizations.
+
+```ts
+import {type StudioTheme} from 'sanity'
+
+const myTheme: StudioTheme = {
+  color: {
+    // Color configuration
+  },
+  fonts: {
+    // Font configuration
+  }
+}
+```
+
+## Theme Configuration
+
+Configure themes in your Studio config:
+
+```ts
+import {defineConfig} from 'sanity'
+import {myTheme} from './theme'
+
+export default defineConfig({
+  // ...
+  theme: myTheme
+})
+```
+
+## Color Customization
+
+Customize the Studio's color palette:
+
+```ts
+import {defineConfig} from 'sanity'
+
+export default defineConfig({
+  theme: {
+    color: {
+      dark: {
+        default: {
+          base: {
+            bg: '#1a1a1a',
+            fg: '#ffffff',
+            // ... more colors
+          }
+        }
+      },
+      light: {
+        default: {
+          base: {
+            bg: '#ffffff',
+            fg: '#000000',
+            // ... more colors
+          }
+        }
+      }
+    }
+  }
+})
+```
+
+### Color Properties
+
+<ParamField path="color.dark" type="ThemeColorScheme" optional>
+  Dark mode color scheme
+</ParamField>
+
+<ParamField path="color.light" type="ThemeColorScheme" optional>
+  Light mode color scheme
+</ParamField>
+
+Each color scheme contains:
+
+<ParamField path="default.base.bg" type="string">
+  Background color
+</ParamField>
+
+<ParamField path="default.base.fg" type="string">
+  Foreground (text) color
+</ParamField>
+
+<ParamField path="default.base.border" type="string">
+  Border color
+</ParamField>
+
+<ParamField path="default.base.focusRing" type="string">
+  Focus ring color
+</ParamField>
+
+<ParamField path="default.base.shadow" type="string">
+  Shadow color
+</ParamField>
+
+## Font Customization
+
+Customize typography:
+
+```ts
+import {defineConfig} from 'sanity'
+
+export default defineConfig({
+  theme: {
+    fonts: {
+      code: {
+        family: 'Fira Code, monospace',
+        sizes: [
+          {fontSize: 13, lineHeight: 21, letterSpacing: 0},
+          {fontSize: 16, lineHeight: 25, letterSpacing: 0},
+          {fontSize: 18, lineHeight: 28, letterSpacing: 0},
+          {fontSize: 21, lineHeight: 33, letterSpacing: 0},
+          {fontSize: 26, lineHeight: 41, letterSpacing: 0},
+        ],
+        weights: {
+          regular: 400,
+          medium: 500,
+          semibold: 600,
+          bold: 700,
+        },
+      },
+      heading: {
+        family: 'Inter, sans-serif',
+        // ...
+      },
+      text: {
+        family: 'Inter, sans-serif',
+        // ...
+      },
+    }
+  }
+})
+```
+
+### Font Properties
+
+<ParamField path="fonts.code" type="ThemeFont">
+  Font for code blocks and monospace text
+</ParamField>
+
+<ParamField path="fonts.heading" type="ThemeFont">
+  Font for headings
+</ParamField>
+
+<ParamField path="fonts.text" type="ThemeFont">
+  Font for body text
+</ParamField>
+
+Each `ThemeFont` contains:
+
+<ParamField path="family" type="string" required>
+  CSS font-family value
+</ParamField>
+
+<ParamField path="sizes" type="ThemeFontSize[]" required>
+  Array of font size definitions
+  
+  <ParamField path="fontSize" type="number">
+    Font size in pixels
+  </ParamField>
+  
+  <ParamField path="lineHeight" type="number">
+    Line height in pixels
+  </ParamField>
+  
+  <ParamField path="letterSpacing" type="number">
+    Letter spacing
+  </ParamField>
+</ParamField>
+
+<ParamField path="weights" type="ThemeFontWeights" required>
+  Font weight definitions
+  
+  <ParamField path="regular" type="number">
+    Regular weight (typically 400)
+  </ParamField>
+  
+  <ParamField path="medium" type="number">
+    Medium weight (typically 500)
+  </ParamField>
+  
+  <ParamField path="semibold" type="number">
+    Semibold weight (typically 600)
+  </ParamField>
+  
+  <ParamField path="bold" type="number">
+    Bold weight (typically 700)
+  </ParamField>
+</ParamField>
+
+## Color Scheme Control
+
+Control which color schemes are available:
+
+```ts
+import {defineConfig, type StudioColorScheme} from 'sanity'
+
+export default defineConfig({
+  // Force dark mode only
+  theme: myTheme,
+  // Note: To control scheme programmatically, use Studio component props
+})
+```
+
+### StudioColorScheme
+
+```ts
+type StudioColorScheme = 'light' | 'dark' | 'system'
+```
+
+- `'light'` - Light mode
+- `'dark'` - Dark mode  
+- `'system'` - Follow system preferences
+
+## Custom Theme Example
+
+Complete custom theme:
+
+```ts
+// theme.ts
+import {type StudioTheme} from 'sanity'
+
+export const customTheme: StudioTheme = {
+  color: {
+    dark: {
+      default: {
+        base: {
+          bg: '#0f172a',
+          fg: '#f8fafc',
+          border: '#334155',
+          focusRing: '#3b82f6',
+          shadow: {umbra: '#000', penumbra: '#000', ambient: '#000'},
+        },
+        accent: {
+          fg: '#3b82f6',
+        },
+        positive: {
+          bg: '#065f46',
+          fg: '#d1fae5',
+        },
+        caution: {
+          bg: '#92400e',
+          fg: '#fef3c7',
+        },
+        critical: {
+          bg: '#7f1d1d',
+          fg: '#fee2e2',
+        },
+      },
+    },
+    light: {
+      default: {
+        base: {
+          bg: '#ffffff',
+          fg: '#0f172a',
+          border: '#cbd5e1',
+          focusRing: '#3b82f6',
+          shadow: {umbra: '#000', penumbra: '#000', ambient: '#000'},
+        },
+        accent: {
+          fg: '#2563eb',
+        },
+        positive: {
+          bg: '#d1fae5',
+          fg: '#065f46',
+        },
+        caution: {
+          bg: '#fef3c7',
+          fg: '#92400e',
+        },
+        critical: {
+          bg: '#fee2e2',
+          fg: '#7f1d1d',
+        },
+      },
+    },
+  },
+  fonts: {
+    code: {
+      family: '"JetBrains Mono", monospace',
+      sizes: [
+        {fontSize: 13, lineHeight: 21, letterSpacing: 0},
+        {fontSize: 16, lineHeight: 25, letterSpacing: 0},
+        {fontSize: 18, lineHeight: 28, letterSpacing: 0},
+        {fontSize: 21, lineHeight: 33, letterSpacing: 0},
+      ],
+      weights: {regular: 400, medium: 500, semibold: 600, bold: 700},
+    },
+    heading: {
+      family: '"Inter", system-ui, sans-serif',
+      sizes: [
+        {fontSize: 14, lineHeight: 21, letterSpacing: 0},
+        {fontSize: 16, lineHeight: 24, letterSpacing: 0},
+        {fontSize: 20, lineHeight: 30, letterSpacing: 0},
+        {fontSize: 24, lineHeight: 33, letterSpacing: 0},
+        {fontSize: 32, lineHeight: 39, letterSpacing: 0},
+      ],
+      weights: {regular: 400, medium: 600, semibold: 700, bold: 800},
+    },
+    text: {
+      family: '"Inter", system-ui, sans-serif',
+      sizes: [
+        {fontSize: 13, lineHeight: 21, letterSpacing: 0},
+        {fontSize: 16, lineHeight: 25, letterSpacing: 0},
+        {fontSize: 18, lineHeight: 28, letterSpacing: 0},
+        {fontSize: 21, lineHeight: 33, letterSpacing: 0},
+      ],
+      weights: {regular: 400, medium: 500, semibold: 600, bold: 700},
+    },
+  },
+}
+
+// sanity.config.ts
+import {defineConfig} from 'sanity'
+import {customTheme} from './theme'
+
+export default defineConfig({
+  // ...
+  theme: customTheme,
+})
+```
+
+## Using with Studio Component
+
+Control scheme programmatically:
+
+```tsx
+import {Studio} from 'sanity'
+import {useState} from 'react'
+import config from './sanity.config'
+
+function App() {
+  const [scheme, setScheme] = useState<'light' | 'dark' | 'system'>('system')
+  
+  return (
+    <Studio 
+      config={config}
+      scheme={scheme}
+      onSchemeChange={setScheme}
+    />
+  )
+}
+```
+
+## Related
+
+- [Studio Components](/api/studio/components)
+- [Studio Hooks](/api/studio/hooks)
+- [Sanity UI Theme Documentation](https://www.sanity.io/ui)

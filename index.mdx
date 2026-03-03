@@ -1,97 +1,149 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: Introduction to Sanity Studio
+description: Build powerful production-ready content workspaces with Sanity Studio - an open-source, real-time CMS with a customizable plugin architecture
 ---
 
-## Setting up
+# Introduction to Sanity Studio
 
-Get your documentation site up and running in minutes.
+Sanity Studio is an open-source, real-time content management system that you can customize with JavaScript and React. It provides a fast, flexible, and powerful way to manage structured content at scale.
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+## What is Sanity Studio?
 
-## Make it yours
+Sanity Studio is a single-page application (SPA) built with React and TypeScript that serves as the editing interface for your content. It connects to Sanity's **Content Lake** - a real-time, hosted data store that provides secure, scalable backend infrastructure for your content.
 
-Design a docs site that looks great and empowers your users.
+<Info>
+The Sanity Composable Content Cloud lets teams create remarkable digital experiences at scale. The Studio comes with a complete customization framework that lets you tailor the workspace as your needs grow.
+</Info>
 
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Real-time collaboration" icon="users">
+    Multiple users can edit simultaneously with presence indicators and live updates across all connected clients
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  
+  <Card title="Schema-driven content" icon="code">
+    Define your content structure in JavaScript/TypeScript with built-in validation and type safety
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  
+  <Card title="GROQ queries" icon="database">
+    Use the Graph-Oriented Query Language (GROQ) to query your content with zero configuration, or use GraphQL
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  
+  <Card title="Plugin architecture" icon="puzzle-piece">
+    Extend functionality with plugins for custom input components, document actions, tools, and more
   </Card>
-</Columns>
+  
+  <Card title="Portable Text" icon="file-lines">
+    Advanced block editor for structured rich text that can be serialized into any markup language
+  </Card>
+  
+  <Card title="Asset management" icon="image">
+    Upload images and files with on-demand transformations, metadata extraction, and CDN delivery
+  </Card>
+</CardGroup>
 
-## Create beautiful pages
+## Core concepts
 
-Everything you need to create world-class documentation.
+### Workspaces
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+A Studio can contain multiple **workspaces**, each representing an independent content environment with its own project ID, dataset, schema, and plugins.
 
-## Need inspiration?
+### Schema types
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+Your content structure is defined using schema types:
+
+- **Document types** - Top-level content like posts, pages, or products
+- **Object types** - Reusable field groups that can be embedded in documents
+- **Field types** - Individual fields like strings, numbers, images, and references
+
+### Tools
+
+Tools are top-level views in your Studio's navigation. Built-in tools include:
+
+- **Structure Tool** - Browse and edit documents
+- **Vision Tool** - Test GROQ queries in a playground
+- **Presentation Tool** - Visual editing with live preview
+
+### Plugins
+
+Plugins extend the Studio with custom functionality:
+
+- Add custom schema types
+- Create new tools for the navigation
+- Customize document actions (publish, delete, etc.)
+- Add form input components
+- Override Studio UI components
+
+## Architecture overview
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                              SANITY STUDIO                               │
+│                                                                         │
+│  ┌─────────────┐    ┌─────────────┐    ┌─────────────┐                 │
+│  │   Tools     │    │    Form     │    │   Preview   │                 │
+│  │ (Structure, │    │   Builder   │    │   System    │                 │
+│  │   Vision)   │    │             │    │             │                 │
+│  └──────┬──────┘    └──────┬──────┘    └──────┬──────┘                 │
+│         │                  │                  │                         │
+│         └──────────────────┼──────────────────┘                         │
+│                            │                                            │
+│                   ┌────────▼────────┐                                   │
+│                   │  Document Store │                                   │
+│                   └────────┬────────┘                                   │
+│                            │                                            │
+│         ┌──────────────────┼──────────────────┐                         │
+│         │                  │                  │                         │
+│  ┌──────▼──────┐   ┌───────▼──────┐   ┌──────▼──────┐                  │
+│  │   Mutator   │   │    Client    │   │  Listener   │                  │
+│  │  (patches)  │   │   (queries)  │   │ (real-time) │                  │
+│  └──────┬──────┘   └───────┬──────┘   └──────┬──────┘                  │
+│         │                  │                  │                         │
+└─────────┼──────────────────┼──────────────────┼─────────────────────────┘
+          │                  │                  │
+          └──────────────────┼──────────────────┘
+                             │
+                    ┌────────▼────────┐
+                    │  Content Lake   │
+                    │   (HTTP/WS)     │
+                    └─────────────────┘
+```
+
+## Developer experience
+
+- **Bring your own frontend** - Use any framework (Next.js, Remix, SvelteKit, etc.)
+- **Powerful APIs** - Read, write, import, export, and listen for real-time updates
+- **Type safety** - Generate TypeScript types from your schema with `@sanity/codegen`
+- **Local development** - Develop and test locally with instant hot module reloading
+- **Deploy anywhere** - Host the Studio on Vercel, Netlify, or any static hosting service
+
+<Tip>
+Sanity hosts your content in the Content Lake with generous free-tier bandwidth and pay-as-you-go pricing for overages. The Studio itself can be deployed anywhere as a static site.
+</Tip>
+
+## Get started
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Get up and running in minutes with our quickstart guide
+  </Card>
+  
+  <Card title="Installation" icon="download" href="/installation">
+    Detailed installation instructions and prerequisites
+  </Card>
+  
+  <Card title="Core concepts" icon="book" href="/concepts/architecture">
+    Learn about schemas, documents, and the Studio architecture
+  </Card>
+  
+  <Card title="API reference" icon="code" href="/api/define-config">
+    Comprehensive API documentation for Studio configuration
+  </Card>
+</CardGroup>
+
+## Next steps
+
+Ready to build with Sanity Studio? Start with the [quickstart guide](/quickstart) to create your first project, or dive into the [installation guide](/installation) for detailed setup instructions.
+
+Join the [Sanity community](https://www.sanity.io/community/join) to connect with other developers, ask questions, and share your projects.

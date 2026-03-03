@@ -1,0 +1,146 @@
+---
+title: Sanity CLI Overview
+description: Command-line interface for managing Sanity Studio projects, deployments, and development workflows
+---
+
+The Sanity CLI is a powerful command-line tool for creating, developing, building, and deploying Sanity Studio projects. It provides commands for project initialization, local development, production builds, authentication, and project management.
+
+## Installation
+
+The Sanity CLI comes bundled with the `sanity` package:
+
+```bash
+npm install sanity
+```
+
+For global installation:
+
+```bash
+npm install -g sanity
+```
+
+## Getting Started
+
+Create a new Sanity project:
+
+```bash
+npm create sanity@latest
+```
+
+This is the recommended way to initialize a new Sanity Studio project.
+
+## Available Commands
+
+The Sanity CLI provides the following commands:
+
+### Core Commands
+
+- `sanity init` - Initialize a new Sanity Studio and/or project
+- `sanity dev` - Start a local development server with live reloading
+- `sanity build` - Build the Studio into a static bundle for production
+- `sanity deploy` - Build and deploy Studio to Sanity hosting
+
+### Authentication
+
+- `sanity login` - Authenticate the CLI for access to Sanity projects
+- `sanity logout` - Log out from the current user session
+
+### Project Management
+
+- `sanity manage` - Open project management interface in browser
+- `sanity projects list` - List all projects you have access to
+- `sanity projects create` - Create a new project
+
+### Documentation
+
+- `sanity docs browse` - Open Sanity documentation in browser
+- `sanity docs search` - Search the Sanity documentation
+- `sanity docs read` - Read documentation in the terminal
+
+### Development Tools
+
+- `sanity install` - Install a Sanity plugin
+- `sanity debug` - Gather information for debugging purposes
+- `sanity versions` - Show installed versions of Sanity packages
+- `sanity typegen generate` - Generate TypeScript types from schema
+
+### Advanced Commands
+
+- `sanity codemod` - Run codemods to transform your code
+- `sanity functions` - Manage Sanity Functions (dev, test, logs, env)
+- `sanity blueprints` - Manage infrastructure blueprints
+- `sanity openapi` - Interact with OpenAPI specifications
+- `sanity telemetry` - Manage telemetry settings
+- `sanity mcp configure` - Configure AI editor integration (MCP)
+
+## Getting Help
+
+Display help for any command:
+
+```bash
+sanity help
+sanity help <command>
+```
+
+For example:
+
+```bash
+sanity help dev
+```
+
+## Common Usage Patterns
+
+<CodeGroup>
+```bash Create new project
+npm create sanity@latest
+```
+
+```bash Development workflow
+sanity dev
+```
+
+```bash Production deployment
+sanity build
+sanity deploy
+```
+
+```bash Authentication
+sanity login
+```
+</CodeGroup>
+
+## Configuration
+
+The CLI reads configuration from:
+
+- `sanity.cli.ts` or `sanity.cli.js` - CLI-specific configuration
+- `sanity.config.ts` or `sanity.config.js` - Studio configuration
+
+<Tip>
+Use `sanity.cli.ts` to configure API settings, project ID, dataset, and build options.
+</Tip>
+
+## Environment Variables
+
+The CLI respects several environment variables:
+
+- `SANITY_STUDIO_PROJECT_ID` - Override project ID
+- `SANITY_STUDIO_DATASET` - Override dataset
+- `SANITY_AUTH_TOKEN` - Authenticate without interactive login
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Initialize Project" icon="rocket" href="/cli/init">
+    Learn how to create a new Sanity project
+  </Card>
+  <Card title="Development Server" icon="code" href="/cli/dev">
+    Start developing with the local dev server
+  </Card>
+  <Card title="Build for Production" icon="hammer" href="/cli/build">
+    Create production-ready static bundles
+  </Card>
+  <Card title="Deploy Studio" icon="cloud-arrow-up" href="/cli/deploy">
+    Deploy your Studio to Sanity hosting
+  </Card>
+</CardGroup>

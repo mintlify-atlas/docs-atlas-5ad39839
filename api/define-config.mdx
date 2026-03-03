@@ -1,0 +1,237 @@
+---
+title: defineConfig
+description: API reference for the defineConfig function used to configure Sanity Studio
+---
+
+# defineConfig
+
+Defines the configuration for Sanity Studio. This is the primary function used in your `sanity.config.ts` file to configure your studio instance.
+
+## Function Signature
+
+```typescript
+function defineConfig<const T extends Config>(config: T): T
+```
+
+The `defineConfig` function accepts a configuration object and returns it with proper TypeScript typing. It's a type-helper function that provides autocompletion and type-checking for your studio configuration.
+
+## Parameters
+
+<ParamField path="name" type="string">
+  The name of the workspace. Required when using multiple workspaces. For single workspace configurations, this is optional.
+</ParamField>
+
+<ParamField path="title" type="string">
+  The title of the studio displayed in the UI.
+</ParamField>
+
+<ParamField path="projectId" type="string" required>
+  Your Sanity project ID. Find this in your project settings at sanity.io/manage.
+</ParamField>
+
+<ParamField path="dataset" type="string" required>
+  The dataset name to use for this studio instance.
+</ParamField>
+
+<ParamField path="basePath" type="string">
+  URL base path for the studio, for instance `/studio`. Note this is a client-side routing feature. For serving your studio from a subpath, use the `basePath` property in `sanity.cli.ts`.
+</ParamField>
+
+<ParamField path="schema" type="SchemaPluginOptions">
+  Schema configuration for your content types.
+  
+  <ParamField path="schema.types" type="SchemaTypeDefinition[]">
+    Array of schema type definitions created with `defineType`.
+  </ParamField>
+  
+  <ParamField path="schema.templates" type="Template[]">
+    Initial value templates for creating new documents.
+  </ParamField>
+</ParamField>
+
+<ParamField path="plugins" type="Plugin[]">
+  Array of plugins to enable in the studio. Plugins extend studio functionality and can provide tools, schema types, document actions, and more.
+</ParamField>
+
+<ParamField path="tools" type="Tool[]">
+  Top-level tools available in the studio. Tools are React components rendered when active, with a URL route, title, name, and icon. Examples include the Structure tool and Vision tool.
+</ParamField>
+
+<ParamField path="document" type="DocumentPluginOptions">
+  Document-level configuration.
+  
+  <ParamField path="document.actions" type="DocumentActionComponent[] | DocumentActionsResolver">
+    Document actions available in the document editor (e.g., publish, delete).
+  </ParamField>
+  
+  <ParamField path="document.badges" type="DocumentBadgeComponent[] | DocumentBadgesResolver">
+    Badges displayed on documents to indicate status.
+  </ParamField>
+  
+  <ParamField path="document.newDocumentOptions" type="NewDocumentOptionsResolver">
+    Controls which document types appear in the "Create new" dialog.
+  </ParamField>
+  
+  <ParamField path="document.productionUrl" type="AsyncComposableOption<string | undefined, ResolveProductionUrlContext>">
+    Function to resolve the production URL for a document.
+  </ParamField>
+</ParamField>
+
+<ParamField path="form" type="SanityFormConfig">
+  Form-level configuration.
+  
+  <ParamField path="form.components" type="FormComponents">
+    Custom form components to override default inputs, fields, and previews.
+  </ParamField>
+  
+  <ParamField path="form.image" type="object">
+    Image field configuration.
+    
+    <ParamField path="form.image.assetSources" type="AssetSource[]">
+      Asset sources for selecting images.
+    </ParamField>
+    
+    <ParamField path="form.image.directUploads" type="boolean">
+      Whether to allow direct image uploads.
+    </ParamField>
+  </ParamField>
+  
+  <ParamField path="form.file" type="object">
+    File field configuration (same structure as `form.image`).
+  </ParamField>
+</ParamField>
+
+<ParamField path="icon" type="ComponentType">
+  React component to use as the workspace icon.
+</ParamField>
+
+<ParamField path="theme" type="StudioTheme">
+  Custom theme configuration for the studio.
+</ParamField>
+
+<ParamField path="apiHost" type="string">
+  API hostname for requests. Used for custom CNAMEs. Must include protocol (e.g., `https://sanityapi.mycompany.com`).
+</ParamField>
+
+<ParamField path="auth" type="AuthConfig | AuthStore">
+  Authentication configuration for the studio.
+</ParamField>
+
+## Return Value
+
+<ResponseField name="config" type="Config">
+  Returns the configuration object with proper TypeScript typing.
+</ResponseField>
+
+## Example
+
+### Single Workspace
+
+```typescript
+import {defineConfig} from 'sanity'
+import {structureTool} from 'sanity/structure'
+import {visionTool} from '@sanity/vision'
+
+export default defineConfig({
+  name: 'default',
+  title: 'My Sanity Studio',
+  projectId: 'your-project-id',
+  dataset: 'production',
+  
+  plugins: [
+    structureTool(),
+    visionTool(),
+  ],
+  
+  schema: {
+    types: [
+      // your schema types
+    ],
+  },
+})
+```
+
+### Multiple Workspaces
+
+```typescript
+import {defineConfig} from 'sanity'
+import {structureTool} from 'sanity/structure'
+
+export default defineConfig([
+  {
+    name: 'production',
+    title: 'Production',
+    projectId: 'your-project-id',
+    dataset: 'production',
+    basePath: '/production',
+    plugins: [structureTool()],
+    schema: {
+      types: [
+        // your schema types
+      ],
+    },
+  },
+  {
+    name: 'staging',
+    title: 'Staging',
+    projectId: 'your-project-id',
+    dataset: 'staging',
+    basePath: '/staging',
+    plugins: [structureTool()],
+    schema: {
+      types: [
+        // your schema types
+      ],
+    },
+  },
+])
+```
+
+### With Custom Form Configuration
+
+```typescript
+import {defineConfig} from 'sanity'
+import {structureTool} from 'sanity/structure'
+import {unsplashAssetSource} from 'sanity-plugin-asset-source-unsplash'
+
+export default defineConfig({
+  name: 'default',
+  title: 'My Studio',
+  projectId: 'your-project-id',
+  dataset: 'production',
+  
+  plugins: [structureTool()],
+  
+  form: {
+    image: {
+      assetSources: [unsplashAssetSource],
+      directUploads: true,
+    },
+  },
+  
+  document: {
+    actions: (prev, context) => {
+      // Customize document actions based on context
+      if (context.schemaType === 'post') {
+        return [...prev, myCustomAction]
+      }
+      return prev
+    },
+  },
+  
+  schema: {
+    types: [
+      // your schema types
+    ],
+  },
+})
+```
+
+## Source Location
+
+`packages/sanity/src/core/config/defineConfig.ts:6`
+
+## Related
+
+- [definePlugin](/api/define-plugin) - Define a plugin for Sanity Studio
+- [defineType](/api/define-type) - Define a schema type

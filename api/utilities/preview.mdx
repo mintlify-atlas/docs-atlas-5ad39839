@@ -1,0 +1,390 @@
+---
+title: Preview Utilities
+description: Utilities for rendering document previews and observing preview data
+---
+
+The preview system provides utilities for rendering document previews and subscribing to preview data throughout the Studio.
+
+## DocumentPreviewStore
+
+The document preview store manages subscriptions to document data for preview purposes. Documents observed by this store receive real-time updates but don't support optimistic updates.
+
+```tsx
+import {useDocumentPreviewStore} from 'sanity'
+
+function MyComponent() {
+  const previewStore = useDocumentPreviewStore()
+  // Use preview store methods
+}
+```
+
+### observeForPreview
+
+Observe a document's preview data:
+
+```ts
+import {useDocumentPreviewStore} from 'sanity'
+import {useEffect, useState} from 'react'
+
+function DocumentPreview({documentId, schemaType}: Props) {
+  const previewStore = useDocumentPreviewStore()
+  const [preview, setPreview] = useState(null)
+  
+  useEffect(() => {
+    const subscription = previewStore
+      .observeForPreview({_id: documentId}, schemaType)
+      .subscribe(setPreview)
+    
+    return () => subscription.unsubscribe()
+  }, [documentId, schemaType, previewStore])
+  
+  return <div>{preview?.title}</div>
+}
+```
+
+<ParamField path="value" type="Previewable" required>
+  Document or reference to preview
+</ParamField>
+
+<ParamField path="type" type="PreviewableType" required>
+  Schema type or type object
+</ParamField>
+
+<ParamField path="options" type="object" optional>
+  Preview options
+  
+  <ParamField path="viewOptions" type="PrepareViewOptions">
+    Options for the preview preparation
+  </ParamField>
+  
+  <ParamField path="perspective" type="StackablePerspective[]">
+    Perspective stack for queries
+  </ParamField>
+</ParamField>
+
+<ResponseField name="observable" type="Observable<PreparedSnapshot>">
+  Observable that emits prepared preview snapshots
+  
+  <ResponseField name="snapshot" type="object">
+    Prepared preview data
+    
+    <ResponseField name="title" type="string">
+      Preview title
+    </ResponseField>
+    
+    <ResponseField name="subtitle" type="string">
+      Preview subtitle
+    </ResponseField>
+    
+    <ResponseField name="description" type="string">
+      Preview description
+    </ResponseField>
+    
+    <ResponseField name="media" type="ReactNode">
+      Preview media (image, icon, etc.)
+    </ResponseField>
+  </ResponseField>
+</ResponseField>
+
+### observePaths
+
+Observe specific paths in a document:
+
+```ts
+previewStore.observePaths(
+  {_id: 'article-123'},
+  ['title', 'slug.current', 'author.name']
+)
+```
+
+<ParamField path="value" type="Previewable" required>
+  Document or reference
+</ParamField>
+
+<ParamField path="paths" type="string[]" required>
+  Array of paths to observe (e.g., `['title', 'author.name']`)
+</ParamField>
+
+<ResponseField name="observable" type="Observable<any>">
+  Observable that emits the document with requested paths
+</ResponseField>
+
+## Preview Components
+
+### SanityDefaultPreview
+
+Default preview component for documents:
+
+```tsx
+import {SanityDefaultPreview} from 'sanity'
+
+function DocumentItem({document, schemaType}: Props) {
+  return (
+    <SanityDefaultPreview
+      value={document}
+      schemaType={schemaType}
+      layout="default"
+    />
+  )
+}
+```
+
+<ParamField path="value" type="SanityDocument" required>
+  Document to preview
+</ParamField>
+
+<ParamField path="schemaType" type="SchemaType" required>
+  Schema type definition
+</ParamField>
+
+<ParamField path="layout" type="'default' | 'card' | 'media' | 'detail'" optional>
+  Preview layout style. Default: `'default'`
+</ParamField>
+
+<ParamField path="status" type="ReactNode" optional>
+  Status indicator to display
+</ParamField>
+
+### Preview
+
+Generic preview component:
+
+```tsx
+import {Preview} from 'sanity'
+
+function CustomPreview({documentId, schemaType}: Props) {
+  return (
+    <Preview
+      value={{_id: documentId}}
+      schemaType={schemaType}
+      layout="card"
+    />
+  )
+}
+```
+
+<ParamField path="value" type="Previewable" required>
+  Value to preview (document, reference, or value with preview config)
+</ParamField>
+
+<ParamField path="schemaType" type="SchemaType" required>
+  Schema type
+</ParamField>
+
+<ParamField path="layout" type="'default' | 'card' | 'media' | 'detail'" optional>
+  Layout style
+</ParamField>
+
+### PreviewLoader
+
+Lazy-loading preview component:
+
+```tsx
+import {PreviewLoader} from 'sanity'
+
+function LazyPreview({documentId, schemaType}: Props) {
+  return (
+    <PreviewLoader
+      value={{_id: documentId}}
+      schemaType={schemaType}
+    >
+      {(preview) => (
+        <div>
+          <h3>{preview.title}</h3>
+          <p>{preview.subtitle}</p>
+        </div>
+      )}
+    </PreviewLoader>
+  )
+}
+```
+
+<ParamField path="value" type="Previewable" required>
+  Value to preview
+</ParamField>
+
+<ParamField path="schemaType" type="SchemaType" required>
+  Schema type
+</ParamField>
+
+<ParamField path="children" type="function" required>
+  Render function that receives prepared preview
+</ParamField>
+
+## Preview Utilities
+
+### getPreviewPaths
+
+Extract preview paths from schema type:
+
+```ts
+import {getPreviewPaths} from 'sanity'
+
+const paths = getPreviewPaths(schemaType)
+// Returns: ['title', 'subtitle', 'media']
+```
+
+<ParamField path="schemaType" type="SchemaType" required>
+  Schema type to extract paths from
+</ParamField>
+
+<ResponseField name="paths" type="string[]">
+  Array of field paths used in preview
+</ResponseField>
+
+### prepareForPreview
+
+Prepare a value for preview:
+
+```ts
+import {prepareForPreview} from 'sanity'
+
+const prepared = prepareForPreview(
+  document,
+  schemaType,
+  {selection: ['title', 'author']}
+)
+```
+
+<ParamField path="value" type="any" required>
+  Value to prepare
+</ParamField>
+
+<ParamField path="schemaType" type="SchemaType" required>
+  Schema type
+</ParamField>
+
+<ParamField path="options" type="PrepareViewOptions" optional>
+  Preparation options
+</ParamField>
+
+<ResponseField name="prepared" type="PreparedSnapshot">
+  Prepared preview data with title, subtitle, description, and media
+</ResponseField>
+
+### getPreviewValueWithFallback
+
+Get preview value with fallback:
+
+```ts
+import {getPreviewValueWithFallback} from 'sanity'
+
+const preview = getPreviewValueWithFallback({
+  value: document,
+  schemaType,
+})
+```
+
+<ParamField path="value" type="any" required>
+  Value to get preview for
+</ParamField>
+
+<ParamField path="schemaType" type="SchemaType" required>
+  Schema type
+</ParamField>
+
+<ResponseField name="preview" type="PreparedSnapshot">
+  Preview with fallback values for missing fields
+</ResponseField>
+
+## useValuePreview
+
+Hook to observe preview data:
+
+```tsx
+import {useValuePreview} from 'sanity'
+
+function DocumentCard({document, schemaType}: Props) {
+  const {value, isLoading} = useValuePreview({
+    value: document,
+    schemaType,
+  })
+  
+  if (isLoading) return <div>Loading...</div>
+  
+  return (
+    <div>
+      <h3>{value.title}</h3>
+      <p>{value.subtitle}</p>
+    </div>
+  )
+}
+```
+
+<ParamField path="value" type="any" required>
+  Value to preview
+</ParamField>
+
+<ParamField path="schemaType" type="SchemaType" required>
+  Schema type
+</ParamField>
+
+<ResponseField name="result" type="object">
+  Preview result
+  
+  <ResponseField name="value" type="PreparedSnapshot">
+    Prepared preview data
+  </ResponseField>
+  
+  <ResponseField name="isLoading" type="boolean">
+    Whether the preview is loading
+  </ResponseField>
+  
+  <ResponseField name="error" type="Error | null">
+    Error if preview failed to load
+  </ResponseField>
+</ResponseField>
+
+## Example: Custom Preview List
+
+```tsx
+import {useValuePreview, useClient} from 'sanity'
+import {Card, Stack, Text} from '@sanity/ui'
+import {useEffect, useState} from 'react'
+
+function DocumentList({schemaType}: {schemaType: string}) {
+  const client = useClient({apiVersion: '2024-01-01'})
+  const [documents, setDocuments] = useState([])
+  
+  useEffect(() => {
+    client
+      .fetch(`*[_type == $type][0...10]`, {type: schemaType})
+      .then(setDocuments)
+  }, [client, schemaType])
+  
+  return (
+    <Stack space={2}>
+      {documents.map(doc => (
+        <DocumentPreviewCard 
+          key={doc._id} 
+          document={doc}
+          schemaType={schemaType}
+        />
+      ))}
+    </Stack>
+  )
+}
+
+function DocumentPreviewCard({document, schemaType}: Props) {
+  const schema = useSchema()
+  const type = schema.get(schemaType)
+  const {value, isLoading} = useValuePreview({value: document, schemaType: type})
+  
+  if (isLoading) return <Card padding={3}>Loading...</Card>
+  
+  return (
+    <Card padding={3} radius={2} shadow={1}>
+      <Stack space={2}>
+        <Text weight="bold">{value.title}</Text>
+        {value.subtitle && <Text size={1} muted>{value.subtitle}</Text>}
+      </Stack>
+    </Card>
+  )
+}
+```
+
+## Related
+
+- [Document Store Hooks](/api/store/hooks)
+- [Studio Components](/api/studio/components)
+- [Schema Types](/guides/schema-types)

@@ -1,0 +1,392 @@
+---
+title: Structure Tool
+description: Configure and customize the Structure Tool with the Structure Builder API
+---
+
+The Structure Tool is the default content editing interface in Sanity Studio. Use the Structure Builder API to customize how your content is organized and displayed.
+
+## structureTool
+
+Define and configure a Structure Tool instance.
+
+```ts
+import {defineConfig} from 'sanity'
+import {structureTool} from 'sanity/structure'
+
+export default defineConfig({
+  // ...
+  plugins: [
+    structureTool()
+  ]
+})
+```
+
+### Options
+
+<ParamField path="name" type="string" optional>
+  Tool identifier. Default: `'structure'`
+</ParamField>
+
+<ParamField path="title" type="string" optional>
+  Tool display title. Default: `'Structure'`
+</ParamField>
+
+<ParamField path="icon" type="ComponentType" optional>
+  Tool icon component. Default: `MasterDetailIcon`
+</ParamField>
+
+<ParamField path="structure" type="StructureResolver" optional>
+  Function that returns the structure configuration
+</ParamField>
+
+<ParamField path="defaultDocumentNode" type="DefaultDocumentNodeResolver" optional>
+  Function that returns the default document pane configuration
+</ParamField>
+
+## Structure Builder
+
+The Structure Builder API provides a fluent interface for configuring your Studio's structure.
+
+### Basic Example
+
+```ts
+import {structureTool} from 'sanity/structure'
+
+export default defineConfig({
+  plugins: [
+    structureTool({
+      structure: (S) =>
+        S.list()
+          .title('Content')
+          .items([
+            S.documentTypeListItem('article').title('Articles'),
+            S.documentTypeListItem('author').title('Authors'),
+            S.divider(),
+            S.listItem()
+              .title('Settings')
+              .child(
+                S.document()
+                  .schemaType('siteSettings')
+                  .documentId('siteSettings')
+              ),
+          ]),
+    }),
+  ],
+})
+```
+
+## Structure Builder API
+
+The Structure Builder (typically aliased as `S`) provides methods for building your structure.
+
+### S.list()
+
+Create a list of items.
+
+```ts
+S.list()
+  .title('Content')
+  .items([
+    // List items
+  ])
+```
+
+<ParamField path="title" type="string">
+  List title
+</ParamField>
+
+<ParamField path="items" type="ListItem[]">
+  Array of list items
+</ParamField>
+
+<ParamField path="id" type="string">
+  Unique list identifier
+</ParamField>
+
+### S.documentTypeListItem()
+
+Create a list item for a document type.
+
+```ts
+S.documentTypeListItem('article')
+  .title('Articles')
+  .icon(DocumentIcon)
+```
+
+<ParamField path="schemaType" type="string" required>
+  Document type name
+</ParamField>
+
+<ParamField path="title" type="string">
+  Override the display title
+</ParamField>
+
+<ParamField path="icon" type="ComponentType">
+  Custom icon component
+</ParamField>
+
+<ParamField path="child" type="DocumentListBuilder">
+  Custom child configuration
+</ParamField>
+
+### S.documentTypeList()
+
+Create a list of documents of a specific type.
+
+```ts
+S.documentTypeList('article')
+  .title('Articles')
+  .filter('_type == $type && published == true')
+  .params({type: 'article'})
+```
+
+<ParamField path="schemaType" type="string" required>
+  Document type name
+</ParamField>
+
+<ParamField path="filter" type="string">
+  GROQ filter for the list
+</ParamField>
+
+<ParamField path="params" type="Record<string, any>">
+  Parameters for the filter
+</ParamField>
+
+<ParamField path="defaultOrdering" type="SortOrdering[]">
+  Default sort order
+</ParamField>
+
+### S.listItem()
+
+Create a custom list item.
+
+```ts
+S.listItem()
+  .title('Custom Item')
+  .icon(GearIcon)
+  .child(
+    S.document()
+      .schemaType('settings')
+      .documentId('siteSettings')
+  )
+```
+
+<ParamField path="title" type="string" required>
+  Item title
+</ParamField>
+
+<ParamField path="id" type="string">
+  Item identifier
+</ParamField>
+
+<ParamField path="icon" type="ComponentType">
+  Item icon
+</ParamField>
+
+<ParamField path="child" type="StructureNode">
+  Child structure node
+</ParamField>
+
+### S.document()
+
+Create a document pane.
+
+```ts
+S.document()
+  .schemaType('article')
+  .documentId('article-123')
+  .views([
+    S.view.form(),
+    S.view.component(Preview).title('Preview'),
+  ])
+```
+
+<ParamField path="schemaType" type="string" required>
+  Document type
+</ParamField>
+
+<ParamField path="documentId" type="string" required>
+  Document ID
+</ParamField>
+
+<ParamField path="title" type="string">
+  Document pane title
+</ParamField>
+
+<ParamField path="views" type="View[]">
+  Document views
+</ParamField>
+
+### S.divider()
+
+Create a visual divider.
+
+```ts
+S.list()
+  .items([
+    S.documentTypeListItem('article'),
+    S.divider(),
+    S.documentTypeListItem('author'),
+  ])
+```
+
+## Document Views
+
+Customize how documents are displayed.
+
+### S.view.form()
+
+The default form view.
+
+```ts
+S.view.form()
+```
+
+### S.view.component()
+
+Custom component view.
+
+```ts
+import {Preview} from './components/Preview'
+
+S.view.component(Preview)
+  .title('Preview')
+  .icon(EyeIcon)
+```
+
+<ParamField path="component" type="ComponentType" required>
+  React component to render
+</ParamField>
+
+<ParamField path="title" type="string">
+  View title
+</ParamField>
+
+<ParamField path="icon" type="ComponentType">
+  View icon
+</ParamField>
+
+## defaultDocumentNode
+
+Configure default views for documents.
+
+```ts
+import {structureTool} from 'sanity/structure'
+import {IframePreview} from './components/IframePreview'
+
+export default defineConfig({
+  plugins: [
+    structureTool({
+      defaultDocumentNode: (S, {schemaType}) => {
+        // Add preview for specific types
+        if (schemaType === 'article') {
+          return S.document().views([
+            S.view.form(),
+            S.view.component(IframePreview).title('Preview'),
+          ])
+        }
+        
+        // Default for all other types
+        return S.document().views([S.view.form()])
+      },
+    }),
+  ],
+})
+```
+
+<ParamField path="S" type="StructureBuilder" required>
+  Structure Builder instance
+</ParamField>
+
+<ParamField path="context" type="object" required>
+  Context object
+  
+  <ParamField path="schemaType" type="string">
+    Document type name
+  </ParamField>
+  
+  <ParamField path="documentId" type="string">
+    Document ID
+  </ParamField>
+</ParamField>
+
+## Advanced Example
+
+```ts
+import {structureTool} from 'sanity/structure'
+import {DocumentIcon, CogIcon, UsersIcon} from '@sanity/icons'
+
+export default defineConfig({
+  plugins: [
+    structureTool({
+      structure: (S) =>
+        S.list()
+          .title('Content')
+          .items([
+            // Articles section
+            S.listItem()
+              .title('Articles')
+              .icon(DocumentIcon)
+              .child(
+                S.list()
+                  .title('Articles')
+                  .items([
+                    S.listItem()
+                      .title('Published')
+                      .child(
+                        S.documentList()
+                          .title('Published Articles')
+                          .filter('_type == "article" && published == true')
+                      ),
+                    S.listItem()
+                      .title('Drafts')
+                      .child(
+                        S.documentList()
+                          .title('Draft Articles')
+                          .filter('_type == "article" && published != true')
+                      ),
+                    S.divider(),
+                    S.listItem()
+                      .title('All Articles')
+                      .child(S.documentTypeList('article')),
+                  ])
+              ),
+
+            // Authors
+            S.documentTypeListItem('author')
+              .title('Authors')
+              .icon(UsersIcon),
+
+            S.divider(),
+
+            // Singleton settings
+            S.listItem()
+              .title('Settings')
+              .icon(CogIcon)
+              .child(
+                S.document()
+                  .schemaType('siteSettings')
+                  .documentId('siteSettings')
+                  .title('Site Settings')
+              ),
+          ]),
+
+      defaultDocumentNode: (S, {schemaType}) => {
+        if (schemaType === 'article') {
+          return S.document().views([
+            S.view.form(),
+            S.view.component(PreviewPane).title('Preview'),
+          ])
+        }
+        return S.document().views([S.view.form()])
+      },
+    }),
+  ],
+})
+```
+
+## Related
+
+- [Presentation Tool](/api/tools/presentation)
+- [Custom Tools](/api/tools/custom)
+- [Structure Tool Guide](/guides/structure-tool)

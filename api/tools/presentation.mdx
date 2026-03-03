@@ -1,0 +1,400 @@
+---
+title: Presentation Tool
+description: Configure live preview of your content with the Presentation Tool
+---
+
+The Presentation Tool enables side-by-side content editing with live preview of your website or application.
+
+## presentationTool
+
+Define and configure a Presentation Tool instance.
+
+```ts
+import {defineConfig} from 'sanity'
+import {presentationTool} from 'sanity/presentation'
+
+export default defineConfig({
+  // ...
+  plugins: [
+    presentationTool({
+      previewUrl: 'http://localhost:3000',
+    }),
+  ],
+})
+```
+
+### Options
+
+<ParamField path="name" type="string" optional>
+  Tool identifier. Default: `'presentation'`
+</ParamField>
+
+<ParamField path="title" type="string" optional>
+  Tool display title. Default: `'Presentation'`
+</ParamField>
+
+<ParamField path="icon" type="ComponentType" optional>
+  Tool icon component
+</ParamField>
+
+<ParamField path="previewUrl" type="string | PreviewUrlResolver" required>
+  URL or function that resolves to the preview URL
+</ParamField>
+
+<ParamField path="resolve" type="object" optional>
+  Configure document and location resolvers
+  
+  <ParamField path="locations" type="DocumentLocationResolver">
+    Resolve URLs for documents
+  </ParamField>
+  
+  <ParamField path="documents" type="DocumentResolver[]">
+    Resolve documents from URLs
+  </ParamField>
+</ParamField>
+
+<ParamField path="defaultDocumentType" type="string" optional>
+  Default document type when creating new documents
+</ParamField>
+
+<ParamField path="components" type="object" optional>
+  Custom components
+  
+  <ParamField path="header" type="ComponentType<PreviewHeaderProps>">
+    Custom preview header component
+  </ParamField>
+</ParamField>
+
+## Preview URL Configuration
+
+### Static URL
+
+Simple static preview URL:
+
+```ts
+presentationTool({
+  previewUrl: 'http://localhost:3000',
+})
+```
+
+### Dynamic URL Resolver
+
+Resolve preview URLs based on document:
+
+```ts
+presentationTool({
+  previewUrl: {
+    origin: 'http://localhost:3000',
+    previewMode: {
+      enable: '/api/draft',
+    },
+    draftMode: {
+      enable: '/api/draft',
+    },
+  },
+})
+```
+
+<ParamField path="origin" type="string" required>
+  Base URL of your preview site
+</ParamField>
+
+<ParamField path="previewMode" type="object" optional>
+  Preview mode configuration
+  
+  <ParamField path="enable" type="string">
+    API route to enable preview mode
+  </ParamField>
+</ParamField>
+
+<ParamField path="draftMode" type="object" optional>
+  Draft mode configuration (Next.js)
+  
+  <ParamField path="enable" type="string">
+    API route to enable draft mode
+  </ParamField>
+</ParamField>
+
+## Document Locations
+
+Resolve where documents appear on your site.
+
+### defineLocations
+
+Type helper for defining location resolvers:
+
+```ts
+import {defineLocations} from 'sanity/presentation'
+
+export const resolve = {
+  locations: {
+    article: defineLocations({
+      select: {
+        title: 'title',
+        slug: 'slug.current',
+      },
+      resolve: (doc) => ({
+        locations: [
+          {
+            title: doc?.title || 'Untitled',
+            href: `/articles/${doc?.slug}`,
+          },
+        ],
+      }),
+    }),
+  },
+}
+
+export default defineConfig({
+  plugins: [
+    presentationTool({
+      previewUrl: 'http://localhost:3000',
+      resolve,
+    }),
+  ],
+})
+```
+
+### Location Resolver
+
+<ParamField path="select" type="Record<string, string>" optional>
+  GROQ projection to select document fields
+</ParamField>
+
+<ParamField path="resolve" type="function" required>
+  Function that returns document locations
+  
+  <ParamField path="doc" type="SanityDocument">
+    Document to resolve locations for
+  </ParamField>
+  
+  Returns an object with:
+  
+  <ResponseField name="locations" type="DocumentLocation[]">
+    Array of locations where the document appears
+    
+    <ResponseField name="title" type="string">
+      Location title
+    </ResponseField>
+    
+    <ResponseField name="href" type="string">
+      URL path
+    </ResponseField>
+  </ResponseField>
+</ParamField>
+
+## Document Resolvers
+
+Resolve which documents are on a given page.
+
+### defineDocuments
+
+Type helper for defining document resolvers:
+
+```ts
+import {defineDocuments} from 'sanity/presentation'
+
+export const resolve = {
+  documents: defineDocuments([
+    {
+      route: '/articles/:slug',
+      filter: `_type == "article" && slug.current == $slug`,
+    },
+  ]),
+}
+
+export default defineConfig({
+  plugins: [
+    presentationTool({
+      previewUrl: 'http://localhost:3000',
+      resolve,
+    }),
+  ],
+})
+```
+
+### Document Resolver
+
+<ParamField path="route" type="string" required>
+  URL pattern with parameters (e.g., `/posts/:slug`)
+</ParamField>
+
+<ParamField path="filter" type="string" required>
+  GROQ filter to find matching documents. Use `$paramName` to reference route parameters.
+</ParamField>
+
+## Complete Example
+
+```ts
+import {defineConfig} from 'sanity'
+import {presentationTool, defineLocations, defineDocuments} from 'sanity/presentation'
+
+const resolve = {
+  // Define where documents appear
+  locations: {
+    article: defineLocations({
+      select: {
+        title: 'title',
+        slug: 'slug.current',
+        category: 'category->slug.current',
+      },
+      resolve: (doc) => {
+        const locations = []
+        
+        // Main article page
+        if (doc?.slug) {
+          locations.push({
+            title: doc.title || 'Untitled',
+            href: `/articles/${doc.slug}`,
+          })
+        }
+        
+        // Category archive
+        if (doc?.category) {
+          locations.push({
+            title: `${doc.title} on category page`,
+            href: `/categories/${doc.category}`,
+          })
+        }
+        
+        return {locations}
+      },
+    }),
+    
+    author: defineLocations({
+      select: {
+        name: 'name',
+        slug: 'slug.current',
+      },
+      resolve: (doc) => ({
+        locations: [
+          {
+            title: doc?.name || 'Untitled',
+            href: `/authors/${doc?.slug}`,
+          },
+        ],
+      }),
+    }),
+  },
+  
+  // Define which documents are on a page
+  documents: defineDocuments([
+    {
+      route: '/articles/:slug',
+      filter: `_type == "article" && slug.current == $slug`,
+    },
+    {
+      route: '/authors/:slug',
+      filter: `_type == "author" && slug.current == $slug`,
+    },
+    {
+      route: '/categories/:slug',
+      filter: `_type == "article" && category->slug.current == $slug`,
+    },
+  ]),
+}
+
+export default defineConfig({
+  // ...
+  plugins: [
+    presentationTool({
+      previewUrl: {
+        origin: 'http://localhost:3000',
+        draftMode: {
+          enable: '/api/draft',
+        },
+      },
+      resolve,
+    }),
+  ],
+})
+```
+
+## Next.js Integration
+
+For Next.js projects with App Router:
+
+```ts
+// sanity.config.ts
+presentationTool({
+  previewUrl: {
+    origin: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+    draftMode: {
+      enable: '/api/draft',
+    },
+  },
+  resolve,
+})
+```
+
+```ts
+// app/api/draft/route.ts
+import {draftMode} from 'next/headers'
+import {redirect} from 'next/navigation'
+
+export async function GET(request: Request) {
+  const {searchParams} = new URL(request.url)
+  const slug = searchParams.get('slug')
+  
+  draftMode().enable()
+  
+  redirect(slug || '/')
+}
+```
+
+## usePresentationParams
+
+Access presentation parameters in your preview:
+
+```tsx
+import {usePresentationParams} from 'sanity/presentation'
+
+function Preview() {
+  const params = usePresentationParams()
+  
+  console.log(params.preview) // URL being previewed
+  console.log(params.viewport) // Viewport size
+  
+  return <div>Preview</div>
+}
+```
+
+<ResponseField name="params" type="PresentationParams">
+  Presentation parameters
+  
+  <ResponseField name="preview" type="string">
+    URL being previewed
+  </ResponseField>
+  
+  <ResponseField name="viewport" type="'mobile' | 'tablet' | 'desktop'">
+    Current viewport size
+  </ResponseField>
+  
+  <ResponseField name="perspective" type="PresentationPerspective">
+    Current perspective (published/previewDrafts)
+  </ResponseField>
+</ResponseField>
+
+## usePresentationNavigate
+
+Navigate the preview iframe:
+
+```tsx
+import {usePresentationNavigate} from 'sanity/presentation'
+
+function NavigationButton() {
+  const navigate = usePresentationNavigate()
+  
+  return (
+    <button onClick={() => navigate('/about')}>
+      Go to About
+    </button>
+  )
+}
+```
+
+## Related
+
+- [Structure Tool](/api/tools/structure)
+- [Custom Tools](/api/tools/custom)
+- [Visual Editing Guide](/guides/visual-editing)
